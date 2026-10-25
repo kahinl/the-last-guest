@@ -13,7 +13,7 @@ hayatta-kalma arc'ı içerir.
 
 1. **Godot 4.7** ile `project.godot` dosyasını aç (Android'deki Godot editörü sorunsuz açar).
 2. Ana sahne: `assets/main/main_menu.tscn` (F5 / ▶).
-3. Kontroller: `WASD` hareket · `Fare` bakış · `E` etkileşim · `F` el feneri · `Shift` koşu.
+3. Kontroller: `WASD` hareket · `Fare` bakış · `E` etkileşim · `F` el feneri · `Shift` koşu · `V` fotoğraf · `R` (basılı tut) kayıt.
 
 Dil: oyun sistem diline göre `lang.{en,ar,tr}.translation` kullanır; `tr` varsayılan
 görünür. Tüm replikler `lang.csv`'dedir.
@@ -287,7 +287,27 @@ yolun hepsini doğruluyor.
 
 ---
 
-## Kalan işler — 2026-10-20 devir notu
+## 2026-10-25 akşamı — güncel devir notu
+
+**Tamamlanan son hat:**
+- G24–G26 hikâye katmanı + `StoryProps`; G27 Code Yellow; G28 servis katı.
+- Prosedürel animasyon/ses: Lifeform1 idle/yürüyüş/atak + adım/nefes/atak sesleri,
+  Lifeform2 crawler (Hub), Hazmat viewmodel (yalnız Backrooms; foto/kayıt pozları).
+- Kapı menteşe animasyonu, terminal açılış flicker'ı, epilog otel karesi + CRT.
+- L1 korku: koridor karartma + siluet; arkadan nefes (gerilim ağırlıklı, tek seferlik).
+- Doğrulama: 10 headless sahne testi + menü yükleme + `audit_chain` **0 hata**.
+  Kareler `01–16`: `/storage/emulated/0/Download/tlg-shots/`.
+
+**Açık işler:**
+1. UE `AnimSequence` için `.usmap` yok; gerçek iskelet animasyonu beklemede.
+2. `L1Scares` düğümü `level1.tscn`'e elle eklendi; `gen_levels.py`'ye taşınmalı.
+3. Gerçek oynanışta uçtan uca tur (kamera→foto→kayıt→rozet→EOD + L1 scare).
+4. Windows export, Arapça font fallback, iki kopya/ATT ayrımı ve aşağıdaki
+   tarihsel listede açık kalan maddeler geçerliliğini koruyor.
+
+---
+
+## Kalan işler — 2026-10-20 (tarihsel devir notu)
 
 Bu oturumda bulunan ama **yapılmayan** her şey. Değer sırasına göre; satır numaraları
 o günki hâle göre.

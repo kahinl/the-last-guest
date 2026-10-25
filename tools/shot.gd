@@ -17,14 +17,33 @@ func _ready() -> void:
 	var outbase: String = args[1]
 	var bright := false
 	var cam := ""
+	var nocrt := false
+	var open := ""
 	for o in args.slice(2):
 		if o == "bright":
 			bright = true
+		elif o == "nocrt":
+			nocrt = true
 		elif o.begins_with("cam="):
 			cam = o.substr(4)
+		elif o.begins_with("open="):
+			open = o.substr(5)
 	await get_tree().process_frame
+	if nocrt:
+		# CRT kaplamasi framebuffer'i agir gurultuye boguyor; yerlestirme
+		# teshisinde kaplamasiz bakmak gerekiyor.
+		GameState.crt_enabled = false
+		var hud := get_tree().root.get_node_or_null("Hud")
+		if hud:
+			var vig := hud.get_node_or_null("Vignette")
+			if vig:
+				(vig as CanvasItem).visible = false
 	var inst := (load(target) as PackedScene).instantiate()
 	get_tree().root.add_child(inst)
+	if open == "terminal":
+		var term := _find_script(inst, "cy_terminal.gd")
+		if term:
+			term.interact()
 	if bright:
 		_boost_light(inst)
 	var player := inst.get_node_or_null("Player") as Node3D
@@ -54,6 +73,18 @@ func _ready() -> void:
 	get_viewport().get_texture().get_image().save_png(outbase + "_c.png")
 	print("SHOT OK %s" % outbase)
 	get_tree().quit()
+
+
+func _find_script(root: Node, file: String) -> Node:
+	var queue: Array[Node] = [root]
+	while not queue.is_empty():
+		var n: Node = queue.pop_back()
+		var s := n.get_script() as Script
+		if s and s.resource_path.ends_with(file):
+			return n
+		for c in n.get_children():
+			queue.append(c)
+	return null
 
 
 func _boost_light(root: Node) -> void:

@@ -1,3 +1,6 @@
-[gd_scene format=3 uid="uid://blncchl6c3ldv"]
+[gd_scene load_steps=2 format=3 uid="uid://blncchl6c3ldv"]
+
+[ext_resource type="Script" path="res://globalTools/Objectives.gd" id="1_obj"]
 
 [node name="Objectives" type="Node"]
+script = ExtResource("1_obj")

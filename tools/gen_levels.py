@@ -21,6 +21,9 @@ SCR_DOOR = "res://Scripts/DOORS/generic_door.gd"
 SCR_INSPECT = "res://Scripts/inspect_item.gd"
 SCR_INTRO = "res://Scripts/scene_intro.gd"
 SCR_AMB = "res://Scripts/backrooms_amb.gd"
+SCR_TERMINAL = "res://Scripts/cy_terminal.gd"
+SCR_BADGE = "res://Scripts/cy_badge.gd"
+SCR_PHOTO = "res://Scripts/cy_photo_subject.gd"
 
 def cell_world(cx, cz, W, Hh):
     return ((cx - (W - 1) / 2.0) * S, (cz - (Hh - 1) / 2.0) * S)
@@ -132,8 +135,11 @@ def emit_level(name, spec):
     # karanlik labirentte isildasin, yoksa bulunamazlar.
     item_cols = {"key": "0.95, 0.8, 0.15, 1", "fuse": "0.85, 0.2, 0.2, 1",
                  "valve": "0.2, 0.75, 0.8, 1", "box": "0.5, 0.35, 0.2, 1",
-                 "note": "0.9, 0.9, 0.85, 1", "water": "0.4, 0.7, 0.95, 1"}
-    GLOW_KINDS = ("key", "fuse", "valve", "water")
+                 "note": "0.9, 0.9, 0.85, 1", "water": "0.4, 0.7, 0.95, 1",
+                 # Code Yellow gorev nesneleri
+                 "camcorder": "0.25, 0.27, 0.3, 1", "data": "0.2, 0.9, 0.95, 1",
+                 "badge": "1.0, 0.55, 0.1, 1", "photo": "0.95, 0.93, 0.85, 1"}
+    GLOW_KINDS = ("key", "fuse", "valve", "water", "data", "badge")
     item_mats = {}
     for k, c in item_cols.items():
         glow = k in GLOW_KINDS
@@ -303,38 +309,55 @@ def emit_level(name, spec):
 
     # --- prop modeller (obj -> .res mesh) ---
     prop_mat_cache = {}
-    def prop_mat(texpath):
+    def prop_mat(texpath, tint="", emis=None):
         base = texpath.split("/")[-1].split(".")[0]
-        mid = "MatP_" + base
-        if mid not in prop_mat_cache:
+        key = (texpath, tint, emis)
+        if key not in prop_mat_cache:
+            mid = "MatP_" + base + ("_t%d" % len(prop_mat_cache) if tint or emis else "")
             eid = b.x(texpath, "Texture2D")
-            prop_mat_cache[mid] = sub(mid, "\n".join([
+            lines = [
                 '[sub_resource type="StandardMaterial3D" id="%s"]' % mid,
                 'albedo_texture = ExtResource("%s")' % eid,
-                "roughness = 0.85"]))
-        return prop_mat_cache[mid]
+                "roughness = 0.85"]
+            if tint:
+                lines.insert(2, "albedo_color = Color(%s)" % tint)
+            if emis:
+                lines += ["emission_enabled = true",
+                          "emission = Color(%s)" % emis[0],
+                          "emission_energy_multiplier = %s" % emis[1]]
+            prop_mat_cache[key] = sub(mid, "\n".join(lines))
+        return prop_mat_cache[key]
     plane_id = None
     for i, p in enumerate(spec.get("props", [])):
         mesh_id = b.x(p["mesh"], "Resource")
-        pmid = prop_mat(p["tex"])
+        pmid = prop_mat(p["tex"], p.get("tint", ""), p.get("emis"))
         x, z = cell_world(p["cx"], p["cz"], W, Hh)
         y = p.get("y", 0.0)
         sc = p.get("scale", 1.0)
-        tf = tr(rx=p.get("rx", 0.0), ry=p.get("ry", 0.0), x=x, y=y, z=z)
+        tf = "transform = " + tr(rx=p.get("rx", 0.0), ry=p.get("ry", 0.0), x=x, y=y, z=z)
         if p.get("col"):
             csx, csy, csz = p["col"]
             sid = sub("Col_prop%d" % i, "\n".join([
                 '[sub_resource type="BoxShape3D" id="Col_prop%d"]' % i,
                 "size = Vector3(%g, %g, %g)" % (csx * sc, csy * sc, csz * sc)]))
-            nodes.append("\n".join([
+            lines = [
                 '[node name="%s" type="StaticBody3D" parent="."]' % p["name"],
-                tf,
+                tf]
+            if p.get("script"):
+                lines.append('script = ExtResource("%s")' % b.x(p["script"], "Script"))
+            if p.get("sid"):
+                lines.append('subject_id = "%s"' % p["sid"])
+            lines += [
                 '[node name="CollisionShape3D" type="CollisionShape3D" parent="%s"]' % p["name"],
+                # BoxShape3D merkeze gore simetrik; prop tabani y=0 oldugu icin
+                # yarim yukseklik kadar yukari kaydirilmazsa kutu zemine gomuluyor.
+                "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, %g, 0)" % (csy * sc / 2.0),
                 'shape = SubResource("%s")' % sid,
                 '[node name="Mesh" type="MeshInstance3D" parent="%s"]' % p["name"],
                 "transform = Transform3D(%g, 0, 0, 0, %g, 0, 0, 0, %g, 0, 0, 0)" % (sc, sc, sc),
                 'mesh = ExtResource("%s")' % mesh_id,
-                'surface_material_override/0 = SubResource("%s")' % pmid]))
+                'surface_material_override/0 = SubResource("%s")' % pmid]
+            nodes.append("\n".join(lines))
         else:
             nodes.append("\n".join([
                 '[node name="%s" type="MeshInstance3D" parent="."]' % p["name"],
@@ -371,7 +394,7 @@ def emit_level(name, spec):
         ry = {"N": 0.0, "S": math.pi, "E": -math.pi / 2.0, "W": math.pi / 2.0}[dc["dir"]]
         nodes.append("\n".join([
             '[node name="%s" type="MeshInstance3D" parent="."]' % dc["name"],
-            tr(ry=ry, x=ox, y=y, z=oz),
+            "transform = " + tr(ry=ry, x=ox, y=y, z=oz),
             "scale = Vector3(%g, %g, 1)" % (w, h),
             'mesh = SubResource("%s")' % plane_mesh,
             'surface_material_override/0 = SubResource("%s")' % dmid]))
@@ -386,7 +409,7 @@ def emit_level(name, spec):
 
     # --- tiklenebilir nesneler ---
     for it in spec.get("items", []):
-        iid = b.x(SCR_INSPECT, "Script")
+        iid = b.x(it.get("script") or SCR_INSPECT, "Script")
         hid = b.x(HOVER, "Texture2D", HOVER_UID)
         x, z = cell_world(it["cx"], it["cz"], W, Hh)
         y = it.get("y", 0.5)
@@ -401,6 +424,11 @@ def emit_level(name, spec):
             mi, si = m_item, s_item
         ry = it.get("ry", 0.0)
         c, s = math.cos(ry), math.sin(ry)
+        mesh_res = it.get("mesh")
+        if mesh_res:
+            mesh_line = 'mesh = ExtResource("%s")' % b.x(mesh_res, "Resource")
+        else:
+            mesh_line = 'mesh = SubResource("%s")' % mi
         lines = [
             '[node name="%s" type="StaticBody3D" parent="."]' % it["name"],
             "transform = Transform3D(%g, 0, %g, 0, 1, 0, %g, 0, %g, %g, %g, %g)" % (c, s, -s, c, x, y, z),
@@ -413,11 +441,17 @@ def emit_level(name, spec):
             ('second_key = "%s"' % it["key2"]) if it.get("key2") else 'second_key = ""',
             ('second_flag = "%s"' % it["flag2"]) if it.get("flag2") else 'second_flag = ""',
             ('death_key = "%s"' % it["deathkey"]) if it.get("deathkey") else 'death_key = ""',
+            ('task_id = "%s"' % it["task"]) if it.get("task") else 'task_id = ""',
+            ('task_amount = %d' % it.get("amount", 1)),
+            ('task_unique = "%s"' % it.get("unique", "")),
             '[node name="CollisionShape3D" type="CollisionShape3D" parent="%s"]' % it["name"],
             'shape = SubResource("%s")' % si,
             '[node name="MeshInstance3D" type="MeshInstance3D" parent="%s"]' % it["name"],
-            'mesh = SubResource("%s")' % mi,
+            mesh_line,
             'surface_material_override/0 = SubResource("%s")' % item_mats[it.get("kind", "box")]]
+        msc = it.get("mscale")
+        if msc:
+            lines.insert(-2, "transform = Transform3D(%g, 0, 0, 0, %g, 0, 0, 0, %g, 0, 0, 0)" % (msc, msc, msc))
         # stand=[genislik, yukseklik, derinlik]: nesnenin ALTina konan gorsel
         # bir kürsü/masa. Carpmasi YOK (cocuk MeshInstance3D), yoksa masanin
         # kendisi de tiklanabilir olurdu.
@@ -626,11 +660,42 @@ TP = "res://assets/backrooms/textures/"
 BARREL = dict(mesh=MP + "Barrel_LOD0.mesh.res", tex=TP + "Barrel_White_Albedo.res", col=[0.6, 0.86, 0.6], y=0.0)
 CRATE = dict(mesh=MP + "BreakableCrate.mesh.res", tex=TP + "Crate_Breakable_Diffuse.res", col=[0.62, 0.4, 0.84], y=0.19)
 CHAIR = dict(mesh=MP + "Chair_01_LOD0.mesh.res", tex=TP + "Chair_A.res", col=[0.57, 0.98, 0.55], y=0.0)
+
+# --- Code Yellow props (OBJ'ler cm->m, Z-up->Y-up donusturulerek alindi) ---
+CYM = MP
+FAB = TP + "Chair_A.res"
+MET = TP + "Metal_albedo.res"
+WDP = TP + "Crate_Breakable_Diffuse.res"
+PLA = TP + "CY_WallSingle_BaseColor.res"
+CY_CHAIR = dict(mesh=CYM + "CY_Chair3.mesh.res", tex=FAB, tint="0.62, 0.5, 0.36, 1", col=[0.78, 1.1, 0.78], y=0.0)
+CY_COUCH = dict(mesh=CYM + "CY_Couch1.mesh.res", tex=FAB, tint="0.44, 0.35, 0.29, 1", col=[1.3, 1.0, 2.95], y=0.0)
+CY_TABLE = dict(mesh=CYM + "CY_SideTable1.mesh.res", tex=WDP, tint="0.55, 0.4, 0.26, 1", col=[0.6, 0.6, 0.6], y=0.0)
+CY_LAMP = dict(mesh=CYM + "CY_Lamp1.mesh.res", tex=MET, tint="0.95, 0.9, 0.75, 1", col=[0.5, 1.85, 0.5], y=0.0)
+CY_DESK = dict(mesh=CYM + "CY_ControlDesk.mesh.res", tex=TP + "CY_ControlDesk_Color.res", col=[3.71, 1.63, 1.13], y=0.0)
+CY_TERMINAL = dict(mesh=CYM + "CY_Terminal.mesh.res", tex=TP + "CY_ControlDesk_Color.res", tint="0.42, 0.46, 0.5, 1", col=[0.55, 0.32, 0.62], y=0.0)
+CY_LOCKER = dict(mesh=CYM + "CY_Locker1.mesh.res", tex=TP + "CY_Locker_BaseColor.res", col=[0.4, 1.8, 0.5], y=0.0)
+CY_CORK = dict(mesh=CYM + "CY_CorkBoard1.mesh.res", tex=TP + "CY_CorkBoard_BaseColor.res", col=[1.45, 1.2, 0.45], y=0.0)
+CY_VENDING = dict(mesh=CYM + "CY_VendingMachine.mesh.res", tex=TP + "CY_Vending_BaseColor.res", col=[1.05, 1.95, 0.8], y=0.0)
+CY_CRT = dict(mesh=CYM + "CY_CRT_TV.mesh.res", tex=MET, tint="0.22, 0.22, 0.24, 1", col=[0.5, 0.5, 0.5], y=0.36)
+CY_LADDER = dict(mesh=CYM + "CY_StepLadder.mesh.res", tex=MET, tint="0.82, 0.82, 0.85, 1", col=[0.6, 1.8, 0.6], y=0.0)
+CY_SPEAKER = dict(mesh=CYM + "CY_WallSpeaker.mesh.res", tex=MET, tint="0.35, 0.35, 0.38, 1", y=0.0)
+CY_SWITCH = dict(mesh=CYM + "CY_SwitchBase.mesh.res", tex=MET, tint="0.7, 0.7, 0.72, 1", y=0.0)
+CY_HAZARD = dict(mesh=CYM + "CY_HazardLightBase.mesh.res", tex=MET, tint="0.4, 0.4, 0.42, 1", y=0.0)
+CY_HAZARD_LAMP = dict(mesh=CYM + "CY_HazardLightLamp.mesh.res", tex=PLA, tint="1.0, 0.6, 0.15, 1", emis=("1.0, 0.45, 0.08, 1", 2.2), y=0.0)
+CY_CONVEYOR = dict(mesh=CYM + "CY_ConveyorBelt.mesh.res", tex=MET, tint="0.4, 0.42, 0.44, 1", col=[1.3, 2.1, 4.0], y=0.0)
+CY_RDDEPOSIT = dict(mesh=CYM + "CY_RDDeposite.mesh.res", tex=TP + "CY_ControlDesk_Color.res", tint="0.8, 0.85, 0.9, 1", col=[1.95, 2.1, 1.0], y=0.0)
+CY_EPANEL = dict(mesh=CYM + "CY_ElectricPanel.mesh.res", tex=MET, tint="0.55, 0.6, 0.58, 1", y=1.1)
+CY_PIPE = dict(mesh=CYM + "CY_PipeSet003.mesh.res", tex=MET, tint="0.62, 0.42, 0.32, 1", col=[3.0, 0.6, 2.0], y=0.0)
+CY_PICTURE = dict(mesh=CYM + "CY_PictureSign.mesh.res", tex=TP + "CY_PictureSign_BaseColor.res", y=1.5)
+CY_CLOCK = dict(mesh=CYM + "CY_Clock002.mesh.res", tex=MET, tint="0.9, 0.9, 0.88, 1", y=2.2)
+CY_DOORBOX = dict(mesh=CYM + "CY_DoorControlBox.mesh.res", tex=MET, tint="0.5, 0.52, 0.55, 1", y=1.3)
+CY_DOOR = dict(mesh=CYM + "CY_Door1.mesh.res", tex=WDP, tint="0.6, 0.45, 0.3, 1", col=[0.4, 2.6, 1.4], y=0.0)
+CY_CUTOUT = dict(mesh=CYM + "CY_CardboardCutout.mesh.res", tex=TP + "CY_CardboardCutout_BaseColor.res", col=[0.6, 1.8, 0.3], y=0.0)
 BLOOD = TP + "Blood_Decals_A.res"
 PAPERS = TP + "Decals_papers_BaseColor.res"
 
-def prop(nm, base, cx, cz, ry=0.0, scale=1.0):
-    d = dict(base); d.update(name=nm, cx=cx, cz=cz, ry=ry, scale=scale); return d
+def prop(nm, base, cx, cz, ry=0.0, scale=1.0, **kw):
+    d = dict(base); d.update(name=nm, cx=cx, cz=cz, ry=ry, scale=scale); d.update(kw); return d
 
 BUZZ = A + "537769__janbezouska__factory-fluorescent-light-buzz.ogg.res"
 LIGHTS = A + "547799__joelspace__florescent-lights-of-the-backrooms-1.ogg.res"
@@ -700,8 +765,26 @@ LEVEL0 = dict(
         dict(name="almond", cx=1, cz=13, kind="water", flag="level0_water",
              key="level0_water", pick=True, add_sanity=40),
         dict(name="nest", cx=9, cz=3, kind="box", flag="level0_nest_seen",
-             key="level0_nest")],
-    doors=[
+             key="level0_nest"),
+        # --- Code Yellow ---
+        dict(name="cy_notice", cx=3, cz=3, kind="note", flag="cy_notice_seen",
+             key="cy_notice", key2="cy_notice_2", flag2="cy_notice_2_seen",
+             size=[0.55, 0.72, 0.06], col=[0.65, 1.0, 0.25], y=1.3, ry=0.0,
+             stand=[0.55, 1.2, 0.25]),
+        dict(name="cy_cam_l0", cx=9, cz=5, kind="camcorder", flag="",
+             key="cy_cam_1", pick=True, task="cam", amount=1,
+             mesh=MP + "CY_Camcorder.mesh.res", mscale=0.8,
+             size=[0.32, 0.24, 0.32], y=1.05, stand=[0.4, 1.0, 0.4]),
+        dict(name="cy_data_l0_1", cx=5, cz=5, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="l0a",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+        dict(name="cy_data_l0_2", cx=11, cz=11, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="l0b",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+        dict(name="cy_data_l0_3", cx=1, cz=11, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="l0c",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+    ],    doors=[
         dict(name="toHotel", cx=1, cz=1, dir="W", target=BASE, spawn="from_backrooms",
              need_key=""),
         dict(name="toAttic", cx=1, cz=1, dir="N", target=ATTIC, spawn="from_level0",
@@ -722,6 +805,31 @@ LEVEL0 = dict(
         prop("bar2", BARREL, 13, 9, ry=1.1),
         prop("crate2", CRATE, 3, 13, ry=0.2, scale=1.3),
         prop("chair2", CHAIR, 9, 7, ry=3.1),
+        # Code Yellow: terk edilmis ofis/lobi esyalari
+        prop("cy_desk", CY_DESK, 3, 1, ry=0.0, scale=0.55),
+        prop("cy_chair1", CY_CHAIR, 5, 3, ry=2.6),
+        prop("cy_chair2", CY_CHAIR, 9, 3, ry=1.4),
+        prop("cy_chair3", CY_CHAIR, 2, 5, ry=0.7),
+        prop("cy_table", CY_TABLE, 7, 3, ry=0.2),
+        prop("cy_couch", CY_COUCH, 8, 3, ry=1.57, scale=0.75),
+        prop("cy_lamp1", CY_LAMP, 5, 5, ry=0.0),
+        prop("cy_lamp2", CY_LAMP, 9, 5, ry=0.0),
+        prop("cy_locker", CY_LOCKER, 12, 5, ry=1.57, scale=0.9),
+        prop("cy_terminal", CY_TERMINAL, 3, 1, ry=0.0, scale=0.7, y=0.897),
+        prop("cy_vending", CY_VENDING, 13, 5, ry=-1.57, scale=0.8,
+             script=SCR_PHOTO, sid="vending_l0"),
+        prop("cy_cork", CY_CORK, 13, 7, ry=-1.57, scale=0.85,
+             script=SCR_PHOTO, sid="cork_l0"),
+        prop("cy_crt", CY_CRT, 11, 9, ry=2.4),
+        prop("cy_ladder", CY_LADDER, 3, 13, ry=0.6),
+        prop("cy_speaker", CY_SPEAKER, 9, 11, ry=3.14, scale=0.65),
+        prop("cy_hazard", CY_HAZARD, 1, 5, y=2.35, scale=1.0),
+        prop("cy_hazard_lamp", CY_HAZARD_LAMP, 1, 5, y=2.52, scale=1.0),
+        prop("cy_switch", CY_SWITCH, 1, 7, y=1.35, scale=1.0),
+        prop("cy_picture", CY_PICTURE, 5, 1, ry=0.0, scale=0.8),
+        prop("cy_cutout", CY_CUTOUT, 13, 13, ry=-0.4, scale=1.0,
+             script=SCR_PHOTO, sid="cutout_l0"),
+        prop("cy_table2", CY_TABLE, 12, 9, ry=0.8),
     ],
     decals=[
         dict(name="blood1", tex=BLOOD, cx=9, cz=3, dir="E", y=1.3, w=1.3, h=1.3),
@@ -758,8 +866,22 @@ LEVEL1 = dict(
         dict(name="fuse2", cx=13, cz=1, kind="fuse", flag="level1_fuse2",
              key="level1_fuse2_line", pick=True),
         dict(name="breaker", cx=7, cz=7, kind="note", flag="level1_breaker_seen",
-             key="level1_breaker")],
-    doors=[
+             key="level1_breaker"),
+        # --- Code Yellow ---
+        dict(name="cy_cam_l1", cx=5, cz=11, kind="camcorder", flag="",
+             key="cy_cam_2", pick=True, task="cam", amount=1,
+             mesh=MP + "CY_Camcorder.mesh.res", mscale=0.8,
+             size=[0.32, 0.24, 0.32], y=1.05, stand=[0.4, 1.0, 0.4]),
+        dict(name="cy_data_l1_1", cx=11, cz=11, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="l1a",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+        dict(name="cy_data_l1_2", cx=13, cz=3, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="l1b",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+        dict(name="cy_data_l1_3", cx=1, cz=7, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="l1c",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+    ],    doors=[
         dict(name="toL0", cx=1, cz=1, dir="W", target=L0, spawn="from_level1",
              need_key=""),
         dict(name="toL2", cx=13, cz=13, dir="E", target=L2, spawn="from_level1",
@@ -777,6 +899,26 @@ LEVEL1 = dict(
         prop("bar2", BARREL, 1, 9, ry=2.2),
         prop("chair1", CHAIR, 9, 13, ry=0.7),
         prop("crate2", CRATE, 5, 13, ry=0.1, scale=1.4),
+        # Code Yellow: arastirma laboratuvari envanteri
+        prop("cy_locker1", CY_LOCKER, 3, 3, ry=0.0, scale=0.9,
+             script=SCR_PHOTO, sid="locker_l1"),
+        prop("cy_locker2", CY_LOCKER, 5, 3, ry=0.0, scale=0.9),
+        prop("cy_conveyor", CY_CONVEYOR, 1, 3, ry=0.0, scale=0.7,
+             script=SCR_PHOTO, sid="conveyor_l1"),
+        prop("cy_rddeposit", CY_RDDEPOSIT, 11, 3, ry=3.14, scale=0.7,
+             script=SCR_PHOTO, sid="rdd_l1"),
+        prop("cy_desk", CY_DESK, 11, 5, ry=-1.57, scale=0.45),
+        prop("cy_epanel", CY_EPANEL, 7, 3, ry=3.14, scale=0.8),
+        prop("cy_pipe", CY_PIPE, 5, 7, ry=0.9, scale=0.55),
+        prop("cy_terminal", CY_TERMINAL, 11, 5, ry=-1.57, scale=0.7, y=0.734),
+        prop("cy_chair", CY_CHAIR, 12, 9, ry=1.2),
+        prop("cy_clock", CY_CLOCK, 9, 7, scale=0.8),
+        prop("cy_hazard", CY_HAZARD, 13, 11, y=2.35),
+        prop("cy_hazard_lamp", CY_HAZARD_LAMP, 13, 11, y=2.52),
+        prop("cy_cork", CY_CORK, 11, 1, ry=3.14, scale=0.75),
+        prop("cy_picture", CY_PICTURE, 7, 1, ry=3.14, scale=0.8),
+        prop("cy_switch", CY_SWITCH, 1, 5, y=1.35),
+        prop("cy_cutout", CY_CUTOUT, 5, 13, ry=0.3),
     ],
     decals=[
         dict(name="blood1", tex=BLOOD, cx=13, cz=13, dir="S", y=1.2, w=1.4, h=1.4),
@@ -812,8 +954,26 @@ LEVEL2 = dict(
         dict(name="valve", cx=13, cz=13, kind="valve", flag="level2_valve",
              key="level2_valve_line", pick=True, req="level2_saw_help"),
         dict(name="cage", cx=7, cz=1, kind="note", flag="level2_saw_help",
-             key="level2_help")],
-    doors=[
+             key="level2_help"),
+        # --- Code Yellow ---
+        dict(name="cy_cam_l2", cx=3, cz=11, kind="camcorder", flag="",
+             key="cy_cam_3", pick=True, task="cam", amount=1,
+             mesh=MP + "CY_Camcorder.mesh.res", mscale=0.8,
+             size=[0.32, 0.24, 0.32], y=1.05, stand=[0.4, 1.0, 0.4]),
+        dict(name="cy_badge", cx=11, cz=9, kind="badge", flag="",
+             key="cy_badge_1", script=SCR_BADGE,
+             mesh=MP + "CY_WalkieTalkie.mesh.res", mscale=0.9,
+             size=[0.28, 0.22, 0.18], y=0.95, stand=[0.34, 0.85, 0.3]),
+        dict(name="cy_data_l2_1", cx=9, cz=5, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="l2a",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+        dict(name="cy_data_l2_2", cx=1, cz=7, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="l2b",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+        dict(name="cy_data_l2_3", cx=5, cz=9, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="l2c",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+    ],    doors=[
         dict(name="toL1", cx=1, cz=1, dir="W", target=L1, spawn="from_level2",
              need_key=""),
         dict(name="toHub", cx=13, cz=13, dir="E", target=LH, spawn="from_level2",
@@ -831,7 +991,27 @@ LEVEL2 = dict(
         prop("crate1", CRATE, 1, 13, ry=1.4),
         prop("bar2", BARREL, 11, 5, ry=2.6),
         prop("bar3", BARREL, 3, 9, ry=0.2),
-        prop("chair1", CHAIR, 13, 11, ry=1.9),
+        prop("chair1", CHAIR, 13, 9, ry=1.9),
+        # Code Yellow: bakim/tesis kati
+        prop("cy_pipe1", CY_PIPE, 3, 1, ry=0.0, scale=0.55,
+             script=SCR_PHOTO, sid="pipe_l2"),
+        prop("cy_pipe2", CY_PIPE, 7, 1, ry=3.14, scale=0.55),
+        prop("cy_locker", CY_LOCKER, 3, 3, ry=0.0, scale=0.9,
+             script=SCR_PHOTO, sid="locker_l2"),
+        prop("cy_switch", CY_SWITCH, 11, 3, y=1.3),
+        prop("cy_doorbox", CY_DOORBOX, 9, 3, y=1.3, scale=1.0),
+        prop("cy_hazard1", CY_HAZARD, 1, 5, y=2.35),
+        prop("cy_hazard_lamp1", CY_HAZARD_LAMP, 1, 5, y=2.52),
+        prop("cy_hazard2", CY_HAZARD, 13, 5, y=2.35),
+        prop("cy_hazard_lamp2", CY_HAZARD_LAMP, 13, 5, y=2.52),
+        prop("cy_terminal", CY_TERMINAL, 13, 11, ry=-1.57, scale=0.7, y=0.734),
+        prop("cy_desk", CY_DESK, 13, 11, ry=-1.57, scale=0.45),
+        prop("cy_epanel", CY_EPANEL, 3, 7, ry=1.57, scale=0.75),
+        prop("cy_chair", CY_CHAIR, 9, 9, ry=2.2),
+        prop("cy_speaker", CY_SPEAKER, 5, 5, ry=0.0, scale=0.6),
+        prop("cy_vending", CY_VENDING, 1, 9, ry=1.57, scale=0.75,
+             script=SCR_PHOTO, sid="vending_l2"),
+        prop("cy_cutout", CY_CUTOUT, 7, 11, ry=-0.5),
     ],
     decals=[
         dict(name="blood1", tex=BLOOD, cx=7, cz=1, dir="N", y=1.3, w=1.5, h=1.5),
@@ -860,14 +1040,20 @@ HUB = dict(
             # defterin ustunde kisaca dar ama parlak bir havuz: bos sarı odada
             # tek onemli nesne 10 cm'lik bir kutuydu ve gormek imkansizdi
             dict(cx=5, cz=3, e=2.0, range=5.0)],
-    items=[dict(name="hubnote", cx=5, cz=3, kind="note", flag="hub_note_seen",
-                key="hub_note", key2="hub_note_2", flag2="hub_note_2_seen",
-                deathkey="hub_note_dead",
-                # acik kitap: 62x5x44 cm, kursorun ustunde okuma yuksekliginde,
-                # hafif cevrilmis. carpisma kutusu masa kadar (gorsel kursor
-                # solidur), boylece raycast rahat isabet eder.
-                size=[0.62, 0.05, 0.44], col=[0.72, 1.06, 0.58],
-                y=1.03, ry=0.35, stand=[0.7, 1.0, 0.55])],
+    items=[
+        dict(name="hubnote", cx=5, cz=3, kind="note", flag="hub_note_seen",
+             key="hub_note", key2="hub_note_2", flag2="hub_note_2_seen",
+             deathkey="hub_note_dead",
+             # acik kitap: 62x5x44 cm, kursorun ustunde okuma yuksekliginde,
+             # hafif cevrilmis. carpisma kutusu masa kadar (gorsel kursor
+             # solidur), boylece raycast rahat isabet eder.
+             size=[0.62, 0.05, 0.44], col=[0.72, 1.06, 0.58],
+             y=1.03, ry=0.35, stand=[0.7, 1.0, 0.55]),
+        # --- Code Yellow ---
+        dict(name="cy_data_hub", cx=3, cz=7, kind="data", flag="",
+             key="cy_data", pick=True, task="data", amount=10, unique="hub",
+             size=[0.3, 0.16, 0.3], y=0.7, stand=[0.36, 0.55, 0.36]),
+    ],
     doors=[
         dict(name="toHotel", cx=5, cz=1, dir="N", target=BASE, spawn="from_backrooms",
              need_key=""),
@@ -883,6 +1069,24 @@ HUB = dict(
     props=[
         prop("chair1", CHAIR, 5, 7, ry=3.14),
         prop("bar1", BARREL, 3, 1, ry=0.6),
+        # Code Yellow: hub = saha ofisi / terminal odasi
+        prop("cy_desk", CY_DESK, 7, 3, ry=3.14, scale=0.45),
+        prop("cy_terminal", CY_TERMINAL, 7, 3, ry=3.14, scale=0.7, y=0.734,
+             script=SCR_TERMINAL),
+        prop("cy_chair1", CY_CHAIR, 6, 3, ry=0.0),
+        prop("cy_chair2", CY_CHAIR, 4, 3, ry=0.0),
+        prop("cy_couch1", CY_COUCH, 4, 7, ry=0.0, scale=0.8),
+        prop("cy_couch2", CY_COUCH, 6, 7, ry=3.14, scale=0.8),
+        prop("cy_lamp1", CY_LAMP, 1, 3, ry=0.0),
+        prop("cy_lamp2", CY_LAMP, 9, 3, ry=0.0),
+        prop("cy_cork", CY_CORK, 1, 5, ry=1.57, scale=0.8,
+             script=SCR_PHOTO, sid="cork_hub"),
+        prop("cy_crt", CY_CRT, 9, 7, ry=-1.57,
+             script=SCR_PHOTO, sid="crt_hub"),
+        prop("cy_picture", CY_PICTURE, 5, 7, ry=0.0, scale=0.8),
+        prop("cy_clock", CY_CLOCK, 9, 9, scale=0.8),
+        prop("cy_cutout", CY_CUTOUT, 1, 9, ry=0.6,
+             script=SCR_PHOTO, sid="cutout_hub"),
     ],
     decals=[
         dict(name="papers1", tex=PAPERS, cx=5, cz=1, dir="N", y=1.5, w=1.4, h=1.0),

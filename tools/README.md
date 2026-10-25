@@ -9,14 +9,19 @@ ilgili script, grid değişince üreteç** çalışmalı.
 | `gen_levels.py` | grid → `level0/1/2/hub.tscn` + BFS erişilebilirlik kontrolü | `python3 tools/gen_levels.py` |
 | `build_translations.gd` | `lang.csv` → `lang.{en,ar,tr}.translation` | `godot --headless --path . --script res://tools/build_translations.gd` |
 | `audit_chain.py` | kapı→hedef→spawn→bayrak→konuşma zinciri + eksik dosya denetimi | `python3 tools/audit_chain.py` |
-| `shot.tscn` + `shot.gd` | sanal ekranda (Xvfb) sahne render edip PNG ekran görüntüsü alır. `bright` ortam ışığını yükseltir (otel seviyeleri el feneri olmadan zifiri karanlık çıkıyor; yerleşim teşhisi için), `cam=x:z[:y[:ry]]` kamerayı istenen noktaya koyar | `xvfb-run -a godot --path . --rendering-method gl_compatibility tools/shot.tscn -- "res://SEHNE.tscn" "/tmp/cikti" bright "cam=-6.5:0:0.68:0"` |
+| `shot.tscn` + `shot.gd` | sanal ekranda (Xvfb) sahne render edip PNG ekran görüntüsü alır. `bright` ortam ışığını yükseltir (otel seviyeleri el feneri olmadan zifiri karanlık çıkıyor; yerleşim teşhisi için), `cam=x:z[:y[:ry]]` kamerayı istenen noktaya koyar, `nocrt` CRT/vinyeti kapatır, `open=terminal` sahnedeki Code Yellow terminalini açar (UI kontrolü). Beyaz duvarlı Level2'de `bright` aşırı pozlar; orada kullanmadan çek | `xvfb-run -a godot --path . --rendering-method gl_compatibility tools/shot.tscn -- "res://SEHNE.tscn" "/tmp/cikti" bright "cam=-6.5:0:0.68:0"` |
 | `probe.tscn` + `probe.gd` | `SpawnPoints` markerlarını fiziksel olarak denetler (zemin var mı, duruş kapsülü geometri içinde mi, marker gömük mü) | `godot --headless --path . tools/probe.tscn -- spawns res://assets/Backrooms/level0.tscn ...` |
 | `scene_nodes.py` | `.tscn` içindeki düğümlerin **dünya** koordinatını + çarpışma tipini/boyutunu basar (probe'un "hangi gövde engelliyor" dediği şeyin nereye denk geldiği) | `python3 tools/scene_nodes.py assets/House/Floor1/floor1hallWay.tscn '^(f2Door\|roomDoor2)$'` |
 | `dump_tex.gd` | `assets/backrooms/**/*.res` içini PNG olarak döker (doku teşhisi) | `godot --headless --path . --script res://tools/dump_tex.gd` |
 | `test_flagpush.tscn` | `requires_flag` itmesini doğrular: bayrak yazılınca nesne görünür olmalı | `godot --headless --path . tools/test_flagpush.tscn` |
 | `test_monster.tscn` / `test_reset2.tscn` | canavar aktivasyonu + ölüm akışı / ölüm sonrası sahne sıfırlama | `godot --headless --path . tools/test_monster.tscn` |
+| `test_service_walk.tscn` | G28 bodrum servis katı: ~1 m oyuncu gövdesiyle batı koridorunu ve doğu şeritli servis geçidini kullanarak servis kapısı önüne yürüyüşü doğrular | `godot --headless --path . tools/test_service_walk.tscn` |
 | `test_entity.tscn` | varlığın **ses-güdümlü** davranışını doğrular: sessizken uyanmıyor, gürültüyle yaklaşıyor, susunca duruyor ve çekiliyor. `_process` elle adimlandigi icin cihaz fps'inden bagimsiz | `godot --headless --path . tools/test_entity.tscn` |
 | `test_hubnote.tscn` | misafir defterinin üç okumasını doğrular (`hub_note` / `hub_note_2` / ölümden sonra `hub_note_dead`) | `godot --headless --path . tools/test_hubnote.tscn` |
+| `test_cy.tscn` | Code Yellow sözleşme sisteminin uçtan uca testi: durum zinciri/açılma, ödüller, ekipman (lens/battery/rdf), gerçek ışınla foto, 6 s kayıt, EOD ve terminal aç/kapa. Başarısızlıkta çıkış 1 | `godot --headless --path . tools/test_cy.tscn` |
+| `test_story.tscn` | G24–G26 hikâye testi: 8 ipucunun sıra/atlama/tekrar tablosu + 9 sahnede placeholder mesh gizli mi / `StoryProp` eklendi mi + dream demliğinin değişmesi. Başarısızlıkta çıkış 1 | `godot --headless --path . tools/test_story.tscn` |
+| `test_anim.tscn` | Animasyon testi: Lifeform1 uyanış/yürüyüş/lunge + adım/nefes/atak ses düğümleri, Lifeform2 crawler profili, Hazmat viewmodel yürüyüş/reach/foto/kayıt. `_process` elle adımlandığı için fps'ten bağımsız | `godot --headless --path . tools/test_anim.tscn` |
+| `test_scares.tscn` | L1 korku sahneleri: koridor karartma + siluet + ışık dönüşü, arkadan nefes tetiği/bitişi. Tek seferlik bayrakları da doğrular | `godot --headless --path . tools/test_scares.tscn` |
 
 ---
 

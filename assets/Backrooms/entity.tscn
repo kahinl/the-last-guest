@@ -17,7 +17,11 @@ radius = 3.5
 [node name="entity" type="Node3D"]
 script = ExtResource("e0")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="AnimPivot" type="Node3D" parent="."]
+
+[node name="LungePivot" type="Node3D" parent="AnimPivot"]
+
+[node name="Body" type="MeshInstance3D" parent="AnimPivot/LungePivot"]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 1.5, 0)
 visible = false
 mesh = ExtResource("e1")

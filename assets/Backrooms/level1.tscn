@@ -1,4 +1,4 @@
-[gd_scene load_steps=85 format=4]
+[gd_scene load_steps=151 format=4]
 
 [ext_resource type="Texture2D" path="res://assets/backrooms/textures/esp_concrete_black.res" id="e0"]
 [ext_resource type="Texture2D" path="res://assets/backrooms/textures/esp_concrete_floor.res" id="e1"]
@@ -15,14 +15,39 @@
 [ext_resource type="Texture2D" path="res://assets/backrooms/textures/Crate_Breakable_Diffuse.res" id="e12"]
 [ext_resource type="Resource" path="res://assets/backrooms/meshes/Chair_01_LOD0.mesh.res" id="e13"]
 [ext_resource type="Texture2D" path="res://assets/backrooms/textures/Chair_A.res" id="e14"]
-[ext_resource type="Texture2D" path="res://assets/backrooms/textures/Blood_Decals_A.res" id="e15"]
-[ext_resource type="Texture2D" path="res://assets/backrooms/textures/Decals_papers_BaseColor.res" id="e16"]
-[ext_resource type="Script" path="res://Scripts/inspect_item.gd" id="e17"]
-[ext_resource type="Texture2D" uid="uid://dndvuuny5l3uo" path="res://globalTools/Hover.png" id="e18"]
-[ext_resource type="Script" path="res://Scripts/DOORS/generic_door.gd" id="e19"]
-[ext_resource type="PackedScene" uid="uid://b77cofg7wjxcx" path="res://assets/player/player.tscn" id="e20"]
-[ext_resource type="Script" path="res://Scripts/scene_intro.gd" id="e21"]
-[ext_resource type="Script" path="res://Scripts/backrooms_amb.gd" id="e22"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_Locker1.mesh.res" id="e15"]
+[ext_resource type="Texture2D" path="res://assets/backrooms/textures/CY_Locker_BaseColor.res" id="e16"]
+[ext_resource type="Script" path="res://Scripts/cy_photo_subject.gd" id="e17"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_ConveyorBelt.mesh.res" id="e18"]
+[ext_resource type="Texture2D" path="res://assets/backrooms/textures/Metal_albedo.res" id="e19"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_RDDeposite.mesh.res" id="e20"]
+[ext_resource type="Texture2D" path="res://assets/backrooms/textures/CY_ControlDesk_Color.res" id="e21"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_ControlDesk.mesh.res" id="e22"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_ElectricPanel.mesh.res" id="e23"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_PipeSet003.mesh.res" id="e24"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_Terminal.mesh.res" id="e25"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_Chair3.mesh.res" id="e26"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_Clock002.mesh.res" id="e27"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_HazardLightBase.mesh.res" id="e28"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_HazardLightLamp.mesh.res" id="e29"]
+[ext_resource type="Texture2D" path="res://assets/backrooms/textures/CY_WallSingle_BaseColor.res" id="e30"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_CorkBoard1.mesh.res" id="e31"]
+[ext_resource type="Texture2D" path="res://assets/backrooms/textures/CY_CorkBoard_BaseColor.res" id="e32"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_PictureSign.mesh.res" id="e33"]
+[ext_resource type="Texture2D" path="res://assets/backrooms/textures/CY_PictureSign_BaseColor.res" id="e34"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_SwitchBase.mesh.res" id="e35"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_CardboardCutout.mesh.res" id="e36"]
+[ext_resource type="Texture2D" path="res://assets/backrooms/textures/CY_CardboardCutout_BaseColor.res" id="e37"]
+[ext_resource type="Texture2D" path="res://assets/backrooms/textures/Blood_Decals_A.res" id="e38"]
+[ext_resource type="Texture2D" path="res://assets/backrooms/textures/Decals_papers_BaseColor.res" id="e39"]
+[ext_resource type="Script" path="res://Scripts/inspect_item.gd" id="e40"]
+[ext_resource type="Texture2D" uid="uid://dndvuuny5l3uo" path="res://globalTools/Hover.png" id="e41"]
+[ext_resource type="Resource" path="res://assets/backrooms/meshes/CY_Camcorder.mesh.res" id="e42"]
+[ext_resource type="Script" path="res://Scripts/DOORS/generic_door.gd" id="e43"]
+[ext_resource type="PackedScene" uid="uid://b77cofg7wjxcx" path="res://assets/player/player.tscn" id="e44"]
+[ext_resource type="Script" path="res://Scripts/scene_intro.gd" id="e45"]
+[ext_resource type="Script" path="res://Scripts/backrooms_amb.gd" id="e46"]
+[ext_resource type="Script" path="res://Scripts/l1_scares.gd" id="e47"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -115,6 +140,38 @@ roughness = 0.6
 metallic = 0.3
 emission_enabled = true
 emission = Color(0.4, 0.7, 0.95, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_item_camcorder"]
+albedo_color = Color(0.25, 0.27, 0.3, 1)
+roughness = 0.6
+metallic = 0.0
+emission_enabled = false
+emission = Color(0.25, 0.27, 0.3, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_item_data"]
+albedo_color = Color(0.2, 0.9, 0.95, 1)
+roughness = 0.6
+metallic = 0.3
+emission_enabled = true
+emission = Color(0.2, 0.9, 0.95, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_item_badge"]
+albedo_color = Color(1.0, 0.55, 0.1, 1)
+roughness = 0.6
+metallic = 0.3
+emission_enabled = true
+emission = Color(1.0, 0.55, 0.1, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_item_photo"]
+albedo_color = Color(0.95, 0.93, 0.85, 1)
+roughness = 0.6
+metallic = 0.0
+emission_enabled = false
+emission = Color(0.95, 0.93, 0.85, 1)
 emission_energy_multiplier = 0.35
 
 [sub_resource type="BoxMesh" id="Mesh_panel"]
@@ -299,11 +356,114 @@ size = Vector3(0.57, 0.98, 0.55)
 [sub_resource type="BoxShape3D" id="Col_prop4"]
 size = Vector3(0.868, 0.56, 1.176)
 
+[sub_resource type="StandardMaterial3D" id="MatP_CY_Locker_BaseColor"]
+albedo_texture = ExtResource("e16")
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="Col_prop5"]
+size = Vector3(0.36, 1.62, 0.45)
+
+[sub_resource type="BoxShape3D" id="Col_prop6"]
+size = Vector3(0.36, 1.62, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="MatP_Metal_albedo_t4"]
+albedo_texture = ExtResource("e19")
+albedo_color = Color(0.4, 0.42, 0.44, 1)
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="Col_prop7"]
+size = Vector3(0.91, 1.47, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="MatP_CY_ControlDesk_Color_t5"]
+albedo_texture = ExtResource("e21")
+albedo_color = Color(0.8, 0.85, 0.9, 1)
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="Col_prop8"]
+size = Vector3(1.365, 1.47, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="MatP_CY_ControlDesk_Color"]
+albedo_texture = ExtResource("e21")
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="Col_prop9"]
+size = Vector3(1.6695, 0.7335, 0.5085)
+
+[sub_resource type="StandardMaterial3D" id="MatP_Metal_albedo_t7"]
+albedo_texture = ExtResource("e19")
+albedo_color = Color(0.55, 0.6, 0.58, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatP_Metal_albedo_t8"]
+albedo_texture = ExtResource("e19")
+albedo_color = Color(0.62, 0.42, 0.32, 1)
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="Col_prop11"]
+size = Vector3(1.65, 0.33, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="MatP_CY_ControlDesk_Color_t9"]
+albedo_texture = ExtResource("e21")
+albedo_color = Color(0.42, 0.46, 0.5, 1)
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="Col_prop12"]
+size = Vector3(0.385, 0.224, 0.434)
+
+[sub_resource type="StandardMaterial3D" id="MatP_Chair_A_t10"]
+albedo_texture = ExtResource("e14")
+albedo_color = Color(0.62, 0.5, 0.36, 1)
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="Col_prop13"]
+size = Vector3(0.78, 1.1, 0.78)
+
+[sub_resource type="StandardMaterial3D" id="MatP_Metal_albedo_t11"]
+albedo_texture = ExtResource("e19")
+albedo_color = Color(0.9, 0.9, 0.88, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatP_Metal_albedo_t12"]
+albedo_texture = ExtResource("e19")
+albedo_color = Color(0.4, 0.4, 0.42, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatP_CY_WallSingle_BaseColor_t13"]
+albedo_texture = ExtResource("e30")
+albedo_color = Color(1.0, 0.6, 0.15, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1.0, 0.45, 0.08, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="MatP_CY_CorkBoard_BaseColor"]
+albedo_texture = ExtResource("e32")
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="Col_prop17"]
+size = Vector3(1.0875, 0.9, 0.3375)
+
+[sub_resource type="StandardMaterial3D" id="MatP_CY_PictureSign_BaseColor"]
+albedo_texture = ExtResource("e34")
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatP_Metal_albedo_t16"]
+albedo_texture = ExtResource("e19")
+albedo_color = Color(0.7, 0.7, 0.72, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatP_CY_CardboardCutout_BaseColor"]
+albedo_texture = ExtResource("e37")
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="Col_prop20"]
+size = Vector3(0.6, 1.8, 0.3)
+
 [sub_resource type="PlaneMesh" id="Mesh_plane"]
 size = Vector2(1, 1)
 
 [sub_resource type="StandardMaterial3D" id="MatD_Blood_Decals_A"]
-albedo_texture = ExtResource("e15")
+albedo_texture = ExtResource("e38")
 transparency = 1
 cull_mode = 0
 shading_mode = 0
@@ -311,12 +471,48 @@ vertex_color_use_as_albedo = false
 polygon_offset_enabled = true
 
 [sub_resource type="StandardMaterial3D" id="MatD_Decals_papers_BaseColor"]
-albedo_texture = ExtResource("e16")
+albedo_texture = ExtResource("e39")
 transparency = 1
 cull_mode = 0
 shading_mode = 0
 vertex_color_use_as_albedo = false
 polygon_offset_enabled = true
+
+[sub_resource type="BoxMesh" id="Mesh_item_cy_cam_l1"]
+size = Vector3(0.32, 0.24, 0.32)
+
+[sub_resource type="BoxShape3D" id="Col_item_cy_cam_l1"]
+size = Vector3(0.32, 0.24, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_stand_cy_cam_l1"]
+size = Vector3(0.4, 1, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_item_cy_data_l1_1"]
+size = Vector3(0.3, 0.16, 0.3)
+
+[sub_resource type="BoxShape3D" id="Col_item_cy_data_l1_1"]
+size = Vector3(0.3, 0.16, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_stand_cy_data_l1_1"]
+size = Vector3(0.36, 0.55, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_item_cy_data_l1_2"]
+size = Vector3(0.3, 0.16, 0.3)
+
+[sub_resource type="BoxShape3D" id="Col_item_cy_data_l1_2"]
+size = Vector3(0.3, 0.16, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_stand_cy_data_l1_2"]
+size = Vector3(0.36, 0.55, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_item_cy_data_l1_3"]
+size = Vector3(0.3, 0.16, 0.3)
+
+[sub_resource type="BoxShape3D" id="Col_item_cy_data_l1_3"]
+size = Vector3(0.3, 0.16, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_stand_cy_data_l1_3"]
+size = Vector3(0.36, 0.55, 0.36)
 
 [node name="level1" type="Node3D"]
 
@@ -1306,8 +1502,9 @@ autoplay = true
 max_distance = 14
 
 [node name="bar1" type="StaticBody3D" parent="."]
-Transform3D(0.955336, 0, -0.29552, 0, 1, 0, 0.29552, 0, 0.955336, -8, 0, -24)
+transform = Transform3D(0.955336, 0, -0.29552, 0, 1, 0, 0.29552, 0, 0.955336, -8, 0, -24)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bar1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
 shape = SubResource("Col_prop0")
 [node name="Mesh" type="MeshInstance3D" parent="bar1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1315,8 +1512,9 @@ mesh = ExtResource("e9")
 surface_material_override/0 = SubResource("MatP_Barrel_White_Albedo")
 
 [node name="crate1" type="StaticBody3D" parent="."]
-Transform3D(0.362358, 0, -0.932039, 0, 1, 0, 0.932039, 0, 0.362358, 24, 0.19, -8)
+transform = Transform3D(0.362358, 0, -0.932039, 0, 1, 0, 0.932039, 0, 0.362358, 24, 0.19, -8)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="crate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 shape = SubResource("Col_prop1")
 [node name="Mesh" type="MeshInstance3D" parent="crate1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1324,8 +1522,9 @@ mesh = ExtResource("e11")
 surface_material_override/0 = SubResource("MatP_Crate_Breakable_Diffuse")
 
 [node name="bar2" type="StaticBody3D" parent="."]
-Transform3D(-0.588501, 0, -0.808496, 0, 1, 0, 0.808496, 0, -0.588501, -24, 0, 8)
+transform = Transform3D(-0.588501, 0, -0.808496, 0, 1, 0, 0.808496, 0, -0.588501, -24, 0, 8)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="bar2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
 shape = SubResource("Col_prop2")
 [node name="Mesh" type="MeshInstance3D" parent="bar2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1333,8 +1532,9 @@ mesh = ExtResource("e9")
 surface_material_override/0 = SubResource("MatP_Barrel_White_Albedo")
 
 [node name="chair1" type="StaticBody3D" parent="."]
-Transform3D(0.764842, 0, -0.644218, 0, 1, 0, 0.644218, 0, 0.764842, 8, 0, 24)
+transform = Transform3D(0.764842, 0, -0.644218, 0, 1, 0, 0.644218, 0, 0.764842, 8, 0, 24)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="chair1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0)
 shape = SubResource("Col_prop3")
 [node name="Mesh" type="MeshInstance3D" parent="chair1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1342,35 +1542,178 @@ mesh = ExtResource("e13")
 surface_material_override/0 = SubResource("MatP_Chair_A")
 
 [node name="crate2" type="StaticBody3D" parent="."]
-Transform3D(0.995004, 0, -0.0998334, 0, 1, 0, 0.0998334, 0, 0.995004, -8, 0.19, 24)
+transform = Transform3D(0.995004, 0, -0.0998334, 0, 1, 0, 0.0998334, 0, 0.995004, -8, 0.19, 24)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="crate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("Col_prop4")
 [node name="Mesh" type="MeshInstance3D" parent="crate2"]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
 mesh = ExtResource("e11")
 surface_material_override/0 = SubResource("MatP_Crate_Breakable_Diffuse")
 
+[node name="cy_locker1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -16)
+script = ExtResource("e17")
+subject_id = "locker_l1"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_locker1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.81, 0)
+shape = SubResource("Col_prop5")
+[node name="Mesh" type="MeshInstance3D" parent="cy_locker1"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+mesh = ExtResource("e15")
+surface_material_override/0 = SubResource("MatP_CY_Locker_BaseColor")
+
+[node name="cy_locker2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -16)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_locker2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.81, 0)
+shape = SubResource("Col_prop6")
+[node name="Mesh" type="MeshInstance3D" parent="cy_locker2"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+mesh = ExtResource("e15")
+surface_material_override/0 = SubResource("MatP_CY_Locker_BaseColor")
+
+[node name="cy_conveyor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -16)
+script = ExtResource("e17")
+subject_id = "conveyor_l1"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_conveyor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.735, 0)
+shape = SubResource("Col_prop7")
+[node name="Mesh" type="MeshInstance3D" parent="cy_conveyor"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+mesh = ExtResource("e18")
+surface_material_override/0 = SubResource("MatP_Metal_albedo_t4")
+
+[node name="cy_rddeposit" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.999999, 0, -0.00159265, 0, 1, 0, 0.00159265, 0, -0.999999, 16, 0, -16)
+script = ExtResource("e17")
+subject_id = "rdd_l1"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_rddeposit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.735, 0)
+shape = SubResource("Col_prop8")
+[node name="Mesh" type="MeshInstance3D" parent="cy_rddeposit"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+mesh = ExtResource("e20")
+surface_material_override/0 = SubResource("MatP_CY_ControlDesk_Color_t5")
+
+[node name="cy_desk" type="StaticBody3D" parent="."]
+transform = Transform3D(0.000796327, 0, 1, 0, 1, 0, -1, 0, 0.000796327, 16, 0, -8)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36675, 0)
+shape = SubResource("Col_prop9")
+[node name="Mesh" type="MeshInstance3D" parent="cy_desk"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0, 0, 0)
+mesh = ExtResource("e22")
+surface_material_override/0 = SubResource("MatP_CY_ControlDesk_Color")
+
+[node name="cy_epanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.999999, 0, -0.00159265, 0, 1, 0, 0.00159265, 0, -0.999999, 0, 1.1, -16)
+scale = Vector3(0.8, 0.8, 0.8)
+mesh = ExtResource("e23")
+surface_material_override/0 = SubResource("MatP_Metal_albedo_t7")
+
+[node name="cy_pipe" type="StaticBody3D" parent="."]
+transform = Transform3D(0.62161, 0, -0.783327, 0, 1, 0, 0.783327, 0, 0.62161, -8, 0, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_pipe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165, 0)
+shape = SubResource("Col_prop11")
+[node name="Mesh" type="MeshInstance3D" parent="cy_pipe"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+mesh = ExtResource("e24")
+surface_material_override/0 = SubResource("MatP_Metal_albedo_t8")
+
+[node name="cy_terminal" type="StaticBody3D" parent="."]
+transform = Transform3D(0.000796327, 0, 1, 0, 1, 0, -1, 0, 0.000796327, 16, 0.734, -8)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_terminal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.112, 0)
+shape = SubResource("Col_prop12")
+[node name="Mesh" type="MeshInstance3D" parent="cy_terminal"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+mesh = ExtResource("e25")
+surface_material_override/0 = SubResource("MatP_CY_ControlDesk_Color_t9")
+
+[node name="cy_chair" type="StaticBody3D" parent="."]
+transform = Transform3D(0.362358, 0, -0.932039, 0, 1, 0, 0.932039, 0, 0.362358, 20, 0, 8)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_chair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("Col_prop13")
+[node name="Mesh" type="MeshInstance3D" parent="cy_chair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("e26")
+surface_material_override/0 = SubResource("MatP_Chair_A_t10")
+
+[node name="cy_clock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.2, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+mesh = ExtResource("e27")
+surface_material_override/0 = SubResource("MatP_Metal_albedo_t11")
+
+[node name="cy_hazard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 2.35, 16)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("e28")
+surface_material_override/0 = SubResource("MatP_Metal_albedo_t12")
+
+[node name="cy_hazard_lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 2.52, 16)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("e29")
+surface_material_override/0 = SubResource("MatP_CY_WallSingle_BaseColor_t13")
+
+[node name="cy_cork" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.999999, 0, -0.00159265, 0, 1, 0, 0.00159265, 0, -0.999999, 16, 0, -24)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_cork"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("Col_prop17")
+[node name="Mesh" type="MeshInstance3D" parent="cy_cork"]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0, 0)
+mesh = ExtResource("e31")
+surface_material_override/0 = SubResource("MatP_CY_CorkBoard_BaseColor")
+
+[node name="cy_picture" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.999999, 0, -0.00159265, 0, 1, 0, 0.00159265, 0, -0.999999, 0, 1.5, -24)
+scale = Vector3(0.8, 0.8, 0.8)
+mesh = ExtResource("e33")
+surface_material_override/0 = SubResource("MatP_CY_PictureSign_BaseColor")
+
+[node name="cy_switch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 1.35, -8)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("e35")
+surface_material_override/0 = SubResource("MatP_Metal_albedo_t16")
+
+[node name="cy_cutout" type="StaticBody3D" parent="."]
+transform = Transform3D(0.955336, 0, -0.29552, 0, 1, 0, 0.29552, 0, 0.955336, -8, 0, 24)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_cutout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Col_prop20")
+[node name="Mesh" type="MeshInstance3D" parent="cy_cutout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("e36")
+surface_material_override/0 = SubResource("MatP_CY_CardboardCutout_BaseColor")
+
 [node name="blood1" type="MeshInstance3D" parent="."]
-Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 24, 1.2, 25.98)
+transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, 24, 1.2, 25.98)
 scale = Vector3(1.4, 1.4, 1)
 mesh = SubResource("Mesh_plane")
 surface_material_override/0 = SubResource("MatD_Blood_Decals_A")
 
 [node name="blood2" type="MeshInstance3D" parent="."]
-Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -25.98, 1.3, 0)
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -25.98, 1.3, 0)
 scale = Vector3(1.2, 1.2, 1)
 mesh = SubResource("Mesh_plane")
 surface_material_override/0 = SubResource("MatD_Blood_Decals_A")
 
 [node name="papers1" type="MeshInstance3D" parent="."]
-Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -1.98)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -1.98)
 scale = Vector3(1.3, 1, 1)
 mesh = SubResource("Mesh_plane")
 surface_material_override/0 = SubResource("MatD_Decals_papers_BaseColor")
 
 [node name="fuse1" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 0.5, 24)
-script = ExtResource("e17")
+script = ExtResource("e40")
 flag_name = "level1_fuse1"
 speech_key = "level1_fuse1_line"
 destroy_on_pick = true
@@ -1379,6 +1722,9 @@ add_sanity = 0
 second_key = ""
 second_flag = ""
 death_key = ""
+task_id = ""
+task_amount = 1
+task_unique = ""
 [node name="CollisionShape3D" type="CollisionShape3D" parent="fuse1"]
 shape = SubResource("Col_item")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="fuse1"]
@@ -1390,11 +1736,11 @@ layer = 3
 visible = false
 position = Vector2(947, 494)
 scale = Vector2(0.06, 0.06)
-texture = ExtResource("e18")
+texture = ExtResource("e41")
 
 [node name="fuse2" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 0.5, -24)
-script = ExtResource("e17")
+script = ExtResource("e40")
 flag_name = "level1_fuse2"
 speech_key = "level1_fuse2_line"
 destroy_on_pick = true
@@ -1403,6 +1749,9 @@ add_sanity = 0
 second_key = ""
 second_flag = ""
 death_key = ""
+task_id = ""
+task_amount = 1
+task_unique = ""
 [node name="CollisionShape3D" type="CollisionShape3D" parent="fuse2"]
 shape = SubResource("Col_item")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="fuse2"]
@@ -1414,11 +1763,11 @@ layer = 3
 visible = false
 position = Vector2(947, 494)
 scale = Vector2(0.06, 0.06)
-texture = ExtResource("e18")
+texture = ExtResource("e41")
 
 [node name="breaker" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.5, 0)
-script = ExtResource("e17")
+script = ExtResource("e40")
 flag_name = "level1_breaker_seen"
 speech_key = "level1_breaker"
 destroy_on_pick = false
@@ -1427,6 +1776,9 @@ add_sanity = 0
 second_key = ""
 second_flag = ""
 death_key = ""
+task_id = ""
+task_amount = 1
+task_unique = ""
 [node name="CollisionShape3D" type="CollisionShape3D" parent="breaker"]
 shape = SubResource("Col_item")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="breaker"]
@@ -1438,11 +1790,136 @@ layer = 3
 visible = false
 position = Vector2(947, 494)
 scale = Vector2(0.06, 0.06)
-texture = ExtResource("e18")
+texture = ExtResource("e41")
+
+[node name="cy_cam_l1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 1.05, 16)
+script = ExtResource("e40")
+flag_name = ""
+speech_key = "cy_cam_2"
+destroy_on_pick = true
+requires_flag = ""
+add_sanity = 0
+second_key = ""
+second_flag = ""
+death_key = ""
+task_id = "cam"
+task_amount = 1
+task_unique = ""
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_cam_l1"]
+shape = SubResource("Col_item_cy_cam_l1")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="cy_cam_l1"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+mesh = ExtResource("e42")
+surface_material_override/0 = SubResource("Mat_item_camcorder")
+[node name="Stand" type="MeshInstance3D" parent="cy_cam_l1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
+mesh = SubResource("Mesh_stand_cy_cam_l1")
+surface_material_override/0 = SubResource("Mat_stand")
+[node name="play1" type="CanvasLayer" parent="cy_cam_l1"]
+layer = 3
+[node name="hover" type="Sprite2D" parent="cy_cam_l1/play1"]
+visible = false
+position = Vector2(947, 494)
+scale = Vector2(0.06, 0.06)
+texture = ExtResource("e41")
+
+[node name="cy_data_l1_1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 0.7, 16)
+script = ExtResource("e40")
+flag_name = ""
+speech_key = "cy_data"
+destroy_on_pick = true
+requires_flag = ""
+add_sanity = 0
+second_key = ""
+second_flag = ""
+death_key = ""
+task_id = "data"
+task_amount = 10
+task_unique = "l1a"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_data_l1_1"]
+shape = SubResource("Col_item_cy_data_l1_1")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="cy_data_l1_1"]
+mesh = SubResource("Mesh_item_cy_data_l1_1")
+surface_material_override/0 = SubResource("Mat_item_data")
+[node name="Stand" type="MeshInstance3D" parent="cy_data_l1_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.425, 0)
+mesh = SubResource("Mesh_stand_cy_data_l1_1")
+surface_material_override/0 = SubResource("Mat_stand")
+[node name="play1" type="CanvasLayer" parent="cy_data_l1_1"]
+layer = 3
+[node name="hover" type="Sprite2D" parent="cy_data_l1_1/play1"]
+visible = false
+position = Vector2(947, 494)
+scale = Vector2(0.06, 0.06)
+texture = ExtResource("e41")
+
+[node name="cy_data_l1_2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 0.7, -16)
+script = ExtResource("e40")
+flag_name = ""
+speech_key = "cy_data"
+destroy_on_pick = true
+requires_flag = ""
+add_sanity = 0
+second_key = ""
+second_flag = ""
+death_key = ""
+task_id = "data"
+task_amount = 10
+task_unique = "l1b"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_data_l1_2"]
+shape = SubResource("Col_item_cy_data_l1_2")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="cy_data_l1_2"]
+mesh = SubResource("Mesh_item_cy_data_l1_2")
+surface_material_override/0 = SubResource("Mat_item_data")
+[node name="Stand" type="MeshInstance3D" parent="cy_data_l1_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.425, 0)
+mesh = SubResource("Mesh_stand_cy_data_l1_2")
+surface_material_override/0 = SubResource("Mat_stand")
+[node name="play1" type="CanvasLayer" parent="cy_data_l1_2"]
+layer = 3
+[node name="hover" type="Sprite2D" parent="cy_data_l1_2/play1"]
+visible = false
+position = Vector2(947, 494)
+scale = Vector2(0.06, 0.06)
+texture = ExtResource("e41")
+
+[node name="cy_data_l1_3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 0.7, 0)
+script = ExtResource("e40")
+flag_name = ""
+speech_key = "cy_data"
+destroy_on_pick = true
+requires_flag = ""
+add_sanity = 0
+second_key = ""
+second_flag = ""
+death_key = ""
+task_id = "data"
+task_amount = 10
+task_unique = "l1c"
+[node name="CollisionShape3D" type="CollisionShape3D" parent="cy_data_l1_3"]
+shape = SubResource("Col_item_cy_data_l1_3")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="cy_data_l1_3"]
+mesh = SubResource("Mesh_item_cy_data_l1_3")
+surface_material_override/0 = SubResource("Mat_item_data")
+[node name="Stand" type="MeshInstance3D" parent="cy_data_l1_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.425, 0)
+mesh = SubResource("Mesh_stand_cy_data_l1_3")
+surface_material_override/0 = SubResource("Mat_stand")
+[node name="play1" type="CanvasLayer" parent="cy_data_l1_3"]
+layer = 3
+[node name="hover" type="Sprite2D" parent="cy_data_l1_3/play1"]
+visible = false
+position = Vector2(947, 494)
+scale = Vector2(0.06, 0.06)
+texture = ExtResource("e41")
 
 [node name="toL0" type="StaticBody3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26, 1.3, -24)
-script = ExtResource("e19")
+script = ExtResource("e43")
 target_scene = "res://assets/Backrooms/level0.tscn"
 spawn_name = "from_level1"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="toL0"]
@@ -1456,11 +1933,11 @@ layer = 3
 visible = false
 position = Vector2(947, 494)
 scale = Vector2(0.06, 0.06)
-texture = ExtResource("e18")
+texture = ExtResource("e41")
 
 [node name="toL2" type="StaticBody3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 26, 1.3, 24)
-script = ExtResource("e19")
+script = ExtResource("e43")
 target_scene = "res://assets/Backrooms/level2.tscn"
 spawn_name = "from_level1"
 required_flags = "level1_fuse1,level1_fuse2"
@@ -1476,7 +1953,7 @@ layer = 3
 visible = false
 position = Vector2(947, 494)
 scale = Vector2(0.06, 0.06)
-texture = ExtResource("e18")
+texture = ExtResource("e41")
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 
@@ -1489,7 +1966,7 @@ transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -24, 0.3
 [node name="from_level2" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.3, 24)
 
-[node name="Player" parent="." instance=ExtResource("e20")]
+[node name="Player" parent="." instance=ExtResource("e44")]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -24, 0.3, -24)
 
 
@@ -1508,15 +1985,18 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="intro" type="Node" parent="."]
-script = ExtResource("e21")
+script = ExtResource("e45")
 played_flag = "level1_speech_played"
 speech_key = "level1_1"
 
 [node name="amb" type="Node3D" parent="."]
-script = ExtResource("e22")
+script = ExtResource("e46")
 flicker_light = NodePath("../lamp4/OmniLight3D")
 whisper_player = NodePath("../doorfar")
 growl_player = NodePath("../metal")
 surface = "concrete"
 drain_sanity = true
 sanity_rate = 0.6
+
+[node name="L1Scares" type="Node3D" parent="."]
+script = ExtResource("e47")

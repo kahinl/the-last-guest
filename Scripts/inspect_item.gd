@@ -4,6 +4,8 @@ extends StaticBody3D
 ## destroy_on_pick = true ise alininca yok olur (kus, kaset, gunluk sayfasi...).
 ## counter_name/counter_target/reward_key ucuncu kusta G18 odulunu tetikler.
 
+const StoryHints = preload("res://Scripts/story_hints.gd")
+
 @export var flag_name: String = ""
 @export var speech_key: String = ""
 @export var second_flag: String = ""
@@ -21,6 +23,12 @@ extends StaticBody3D
 ##  Oyuncu daha once olmusse ilk okumada bu anahtar oynanir (hub defteri:
 ##  "sayfa eskisinden uzun"). Bos ise davranis degismez.
 @export var death_key: String = ""
+##  Code Yellow gorev bagi: dolu ise nesne yalnizca ilgili sozlesme AKTIFKEN
+##  tuketilir ve okuma sonunda Objectives.progress() cagrilir. Boylece gorev
+##  alinmadan kamera/veri toplanip kaybolmaz.
+@export var task_id: String = ""
+@export var task_amount: int = 1
+@export var task_unique: String = ""
 
 var _used := false
 
@@ -55,6 +63,21 @@ func interact() -> void:
 	if _used:
 		return
 
+	#  Gorev nesnesi: sozlesme yoksa/dolduysa tuketme, oyuncuyu terminale yolla.
+	if task_id != "":
+		if Objectives.task_ready(task_id) or Objectives.is_filed(task_id):
+			_used = true
+			hide_prompt()
+			await Speech.say(_label(), "cy_no_order")
+			_used = false
+			return
+		if not Objectives.task_active(task_id):
+			_used = true
+			hide_prompt()
+			await Speech.say(_label(), "cy_need_contract")
+			_used = false
+			return
+
 	var key := speech_key
 	if death_key != "" and int(GameState.deaths) > 0:
 		key = death_key
@@ -83,6 +106,9 @@ func interact() -> void:
 
 	await Speech.say(_label(), key)
 
+	if task_id != "":
+		Objectives.progress(task_id, task_amount, task_unique)
+
 	if counter_name != "":
 		var total: int = int(GameState.get(counter_name)) + 1
 		GameState.set_flag(counter_name, total)
@@ -95,10 +121,24 @@ func interact() -> void:
 					await get_tree().create_timer(0.9).timeout
 					await Speech.say(rl, reward_key)
 
+	await _maybe_story_hint(flag_name)
+
 	_used = false
 
 	if destroy_on_pick:
 		queue_free()
+
+
+## G24-G26: bazi inceleme nesneleri okununca siradaki hikâye ipucunu verir.
+func _maybe_story_hint(source_flag: String) -> void:
+	var hint := StoryHints.next_hint(source_flag)
+	if hint == "":
+		return
+	var label := _label()
+	if label == null:
+		return
+	StoryHints.mark_played(hint)
+	await Speech.say(label, hint)
 
 
 func _label() -> Label:

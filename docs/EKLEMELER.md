@@ -421,9 +421,27 @@ Yeni düğüm **eklenmedi**; mevcut keypad kodu `"0314"` ile yeni içerik metin 
 ## G20 — CH2 tohumu kontrolü  ·  CH2
 - `base_box` ("FOR WHEN YOUR HANDS START SHAKING") açılmaz, sadece monolog verir →
   devam oyununa bırakılmış bir kutu.
-- `epi_*` ve `garden_1/2` anahtarları `lang.csv`'ye yazıldı ama **hiçbir yere bağlı değil**
-  (G27 bunu bağlayacak).
-- `Objectives` autoload'u hiçbir yeni içeriğe işaret etmiyor.
+- `epi_*` replikleri `main_menu.gd` EPILOGUE sözlüğünde oynatılıyor; `garden_1/2`
+  anahtarları hâlâ bağlı değil (G27 `cy_epi`'yi bağladı).
+- `Objectives` autoload'u G27'de Code Yellow sözleşmelerine bağlandı.
+
+## G27 — Code Yellow görev sistemi  ·  BACKROOMS
+Backrooms Code Yellow arşivinden gelen görev sistemi TLG'ye gömüldü. Ayrıntılı
+dosya/durum dökümü `docs/CODEYELLOW_ILERLEME.md` §3.5'te; buradaki özet bağlantı içindir.
+
+- **Autoload `Objectives`** (`globalTools/Objectives.gd/tscn`): 6 sözleşme
+  (`cam`, `photo_entity`, `photo_objects`, `data`, `record`, `employee`), durum
+  makinesi `locked → available → active → ready → filed`, bağımlılık zinciri,
+  ödüller, ekipman (lens/battery/rdf), EOD ve HUD.
+- **Terminal** (`Scripts/cy_terminal.gd`) Hub'daki kontrol masasında; sözleşme
+  kabul/teslim, ekipman alma, EOD. Oyuncuyu dondurur, imleci açar.
+- **Dünya**: 3 kamera, 10 veri noktası, L2 rozeti (`cy_badge.gd`), L0 iki aşamalı
+  uyarı, 12 fotoğraf hedefi (`photo_subject` grubu).
+- **Foto/kayıt**: `V` fotoğraf (35 m ışın, netlik/mesafe değerlemesi), `R` kayıt
+  (9 m/35°, 10 s; battery ile 6 s).
+- **EOD**: altı sözleşme teslim edilince açılır; `main_menu.gd` epilogu
+  `cy_eod_done` ise `cy_epi` satırını ekler (`epi_ledger` zaten bağlıydı).
+- **Test**: `tools/test_cy.tscn` → 49/49 PASS.
 
 ---
 
@@ -458,3 +476,126 @@ assets/main/main.tscn                      |  15 +   G16 (sadece extraSpeech)
 
 **Toplam eklenen etkileşimli düğüm: 30** (26 `inspect_item` + 2 `generic_door`/`frontDoor`
 + 2 `scene_intro`). Yeni sahne: 1 (`attic.tscn`).
+
+---
+
+## G28 — Bodrum servis katı (TAMAM)
+
+**Amaç:** Alt bodrumdaki "abiyi görme" alanını baştan döşemek. Karşılaşma
+(tabanca → canavar → iki son) ve hikâye kanonu aynı kalır; mekân otelin
+**servis katı / çamaşırhane / kazan dairesi** olur, abi izleri yeni yerleşime
+dağıtılır.
+
+**Durum:** TAMAM (oturum 5). Dekoratör `basement.gd`'ye bağlı (`ServiceFloor`,
+336 prop / 9 collider). Gerçek bölme, batı koridoru + doğu şeritli servis
+geçidi, izler, `lang.csv` (207 anahtar, üç dil), testler ve dokümanlar kapandı.
+`test_reset2`, `test_monster`, `test_cy`, `audit_chain` ve oyuncu boyutlu
+yürüyüş testi geçiyor.
+
+**Geometri (düzeltilmiş):** Temel sahnede görünür bölme yoktu; z≈4.70–4.82
+fizik bariyeri görünmez `wall2` collider'ıydı. G28 bölmesi ServiceFloor'da
+mesh+collider olarak kuruldu: x0.2–3.97, h3.86; batı alt duvar + üst başlık;
+**doğu servis geçidi** (şerit perde) ve batı koridoru. Oyuncu gövdesi ~1 m
+geniş olduğu için tek batı geçişi kapıya yürümeye yetmiyordu. Kuzey oda
+karşılaşma, güney oda izler/çay/servis kapısı. `wall1/2/3` Reset2 sonrası da
+kapalı kalır; aksi hâlde yeni noClipDoor erişilemez. GLB yer tutucu kutuları
+(`Syrine`, `Boxes`) gizlendi.
+
+**Devir notu:** `docs/BODRUM_SERVIS_KATI_DEVIR.md` — §0 güncel özet,
+§1–§7 tarihsel süreç, sapmalar ve test komutları.
+
+---
+
+## G24–G26 — Hikâye zinciri ve görsel restorasyon (TAMAM)
+
+**Hint zinciri:** `Scripts/story_hints.gd` (`AFTER` tablosu, RefCounted preload).
+`inspect_item.gd` her başarılı okumadan sonra, `pistolPicking.gd` belirti-3'te
+`next_hint()` çağırır; ipucu `Speech.say` ile oynatılır ve `mark_played()` ile
+`GameState.story_hints_seen`'a yazılır (aynı ipucu tekrar etmez).
+
+| Kaynak bayrak | İpucu | Atlama koşulu |
+|---|---|---|
+| `journal_01_read` | `journal_hint_2` | `journal_02_read` |
+| `journal_02_read` | `journal_hint_3` | `journal_03_read` |
+| `journal_03_read` | `journal_hint_4` | `journal_04_read` |
+| `journal_04_read` | `journal_hint_5` | `journal_05_read` |
+| `journal_05_read` | `journal_hint_tapes` | `tape2_picked` |
+| `bath_mirror_seen` | `bath_syringe_hint` | `syringe_found` |
+| `gift_bird_found` | `hint_room3` | `journal_05_read` |
+| `symptom3_done` | `hint_syringe_missing` | `syringe_found` |
+
+**Proplar:** `StoryProps` autoload (`Scripts/story_props.gd`, `project.godot`) sahne
+değişince `dress_scene()` ile 24 düğümü giydirir: doğrudan çocuk placeholder mesh'i
+gizler, `StoryProp` altına prosedürel günlük/kaset/kuş/şırınga kutusu/kâğıt/çizelge/
+boy ölçüsü/oyma aleti ekler. Taban `.tscn` dosyaları değişmedi.
+
+- Banyoda `syringeBox` + `journal04` için ayrı `StoryPropBathShelf` rafı eklenir.
+- Dream'de `teaPUT` (1616 baytlık stub GLB) gizlenir, bakır çaydanlık eklenir.
+- Konum düzeltmeleri `POS_FIX` içinde; ölçüm tablosu
+  [BILINEN_SORUNLAR.md §7](BILINEN_SORUNLAR.md#7-koordinatlar--ölçülüp-düzeltildi-2026-10-25).
+  Özet: mutfak üç kâğıdı tezgaha (y=4.095), room2 kasetleri yatağa (y≈0.951–0.972),
+  library günlüğü masaya (y=4.461), room3 üç evrakı masaya (y=1.037), attic kuş/aleti
+  zemine (y=0.015), koridor hediye kuşu zemine (-15.65, 0.02, 2.25), banyo ikilisi
+  rafa. Depo kuşu/günlüğü çarpışmasız raf üstünde olduğu için dokunulmadı.
+
+**Test:** `godot --headless --path . res://tools/test_story.tscn` → `STORY PASS`
+(8 hint sıra/atlama/tekrar + 9 sahne placeholder/StoryProp + dream çaydanlık).
+Tam headless suite (`test_flagpush`, `test_monster`, `test_reset2`,
+`test_service_walk`, `test_entity`, `test_hubnote`, `test_cy`) ve `audit_chain.py`
+temiz (0 hata, exit 0).
+
+**Ekran görüntüleri:** Oyundan çekilen 10 doğrulama karesi
+`/storage/emulated/0/Download/tlg-shots/` altında (banyo, kütüphane, depo, mutfak,
+oda2, oda3, tavan arası x2, koridor, rüya mutfağı). Animasyon/epilog/korku kareleri aynı
+klasörde: `11_anim_yuruyus`, `12_anim_atak_lunge`, `13_anim_lifeform2`,
+`14_anim_hazmat_reach`, `15_epilog_otel`, `16_l1_karartma`.
+
+---
+
+## Animasyonlar — prosedürel karakter hareketi (2026-10-25)
+
+UE `AnimSequence` çıkarımı bu kurulumda tamamlanamadı: asset'ler unversioned ve
+`.usmap` yok; `UAnimSequence` alanları boş geliyor (`len=0`, `raw=boş`). 74 anim
+dosyası `/root/backrooms/extracted` içinde duruyor; mapping bulunursa gerçek
+iskelet animasyonuna geçilebilir. Şimdilik oyun tarafında prosedürel:
+
+- **Backrooms varlığı (Lifeform1):** `entity.tscn` içine `AnimPivot/LungePivot`
+  eklendi. `backrooms_entity.gd` durum tabanlı sallanma/adım/lunge oynatır; kök
+  hareket ve yakalama yarıçapı değişmez. Yakın mesafede görsel atak lungesi var.
+- **Ses:** yürüyüş fazına senkron `CY_FootStep1/2`; yakınlıkla yükselen
+  `far_breathing`; profile göre `Mutant_Growl_01` / `CY_MonsterScream1` atak sesi.
+- **Lifeform2:** `assets/Backrooms/lifeform2.tscn` — aynı mesh, alçak/koyu gövde,
+  hızlı crawler profili (`anim_profile=1`), yaklaşırken zikzak + hız burst'ü,
+  kendi atak sesi; Hub'daki stalker artık bu varyant.
+- **Oyuncu (Hazmat):** `Scripts/hazmat_view.gd` + `player.gd`; yalnız Backrooms
+  sahnelerinde görünen prosedürel hazmat kolları. Yürüyüş sallanması, nefes,
+  E'de "reach"; fotoğrafta kamera pozuna kalkma + beyaz flaş, kayıtta kol titremesi
+  (`Objectives` kancaları). Çarpışması yok.
+- **Kapı/terminal:** `generic_door.gd` menteşe animasyonu + `CY_DoorOpen1`;
+  terminal paneli açılışta scale/flicker ile geliyor. L0/L1/L2 ışık flicker'ı
+  zaten `backrooms_amb` üzerinden çalışıyor.
+- **Epilog:** `assets/main/epilogue_hotel.res` otel koridoru + scanline/flicker
+  shader'ı, metin outline'ı; menüye girişte CRT power-on geçişi.
+- **Test:** `tools/test_anim.tscn` (11 kontrol: animasyon + ses düğümleri +
+  foto/kayıt); `test_entity` ve tam headless suite birlikte temiz.
+
+---
+
+## L1 korku sahneleri — gerilim ağırlıklı (2026-10-25)
+
+`Scripts/l1_scares.gd`, `assets/Backrooms/level1.tscn` içindeki `L1Scares` düğümü.
+Kovalamaca/jumpscare yok; iki tek seferlik olay:
+
+- **Koridor karartma + siluet:** L1'in uzun koridorunda (`z=8`, x=-8..16) 5 ışık
+  yanar; tetikte oyuncuya yakın ışıklar sırayla söner, uzak uçtaki ışık 1.45 sn
+  siluetin üstünde kalır (monster mesh'i, karartılmış materyal, nefes sesi).
+  Sonra ışık söner, siluet kaybolur, ışıklar kısık geri gelir.
+- **Arkadan nefes:** L1 çıkış koridorunda (`z=24`) tetikte oyuncunun arkasına
+  yerleşen `far_breathing` + fısıltı 2.2 sn çalar; görsel yok; dönünce boş.
+- Bayraklar: `GameState.l1_blackout_seen`, `l1_breath_seen` (tek sefer).
+- Test: `tools/test_scares.tscn` 8 kontrol — karartma/siluet/ışık dönüşü ve
+  nefesin başlangıç/bitişi.
+- Kare: `/storage/emulated/0/Download/tlg-shots/16_l1_karartma.png`.
+
+> **Devir notu:** `L1Scares` düğümü `level1.tscn`'e elle eklendi. `gen_levels.py`
+> yeniden çalıştırılırsa düğüm kaybolur; üreteçe taşınmalı (bkz. BILINEN_SORUNLAR §12).

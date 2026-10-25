@@ -5,34 +5,39 @@ Paketteki `11_AGENT_CEVAPLAR_A-E.md` birkaç eski varsayımı **çürüttü**; a
 
 ---
 
-## 1. Model dosyaları — DÜZELTME: 95 değil, **9** eksik
+## 1. Model dosyaları — 9 eksik model, 1.6 KB stub'larla kapatıldı
 
 `.gitignore` içinde `*.glb` var, bu yüzden GitHub deposu **hiç** `.glb` içermiyor
 (100 adet `.glb.import` yan dosyası var ama kaynak yok). Kullanıcının elinde orijinal
 arşiv de **yok** — aramak/istemek gereksiz.
 
-**Ama bu bir sorun değil.** Sahneler tek tek taranmış:
+**2026-10-25 durumu:** Eksik 9 referansın dosyası artık yerinde, ama içleri gerçek model
+değil: tek `PlaceholderBox` düğümlü **1616 baytlık GLB stub'ları**. Amaç sahnenin
+yüklenmesini sağlamak; gerçek sanat hâlâ repoda yok.
+
 - 13 ana sahnenin **10'unda `.glb` referansı SIFIR**. Modeller sahne dosyalarına
-  `ArrayMesh` **sub-resource olarak gömülü** (`floor1hallWay`: 63 gömülü mesh, `.glb`
-  geçişi 0; `kitchen` ve `room3` de aynı). Sahne dosyalarının 20–80 MB olmasının sebebi bu.
-- Yani oyun "çoğu sahnede modelsiz" **açılmıyor**. Ev, mutfak, canavar — hepsi sahnenin içinde.
-- Gerçekten eksik olan **9 model** var (`ext_resource` olarak referanslı ama dosyası yok):
+  `ArrayMesh` **sub-resource olarak gömülü** (`floor1hallWay`: 63 gömülü mesh,
+  `.glb` geçişi 0; `kitchen` ve `room3` de aynı). Sahne dosyalarının 20–80 MB
+  olmasının sebebi bu. Yani oyun "çoğu sahnede modelsiz" **açılmıyor**.
+- Hikâye kritik üç stub çalışma anında gizlenip prosedürel karşılık alıyor:
+  `Dream/copper_tea_pot.glb` → `StoryProps` bakır çaydanlık; `Syrine` ve `Boxes`
+  (bodrum) → G28 ServiceFloor izleri.
+- Kalan altı dekor stub'u (kasetçalar, VHS kasetler, halı, rewinder, room2 lambası)
+  sahnede yer tutucu kutu olarak görünebilir; gerçek model bulununca değiştirilecek.
 
-| Model | Sahne | Öncelik | Sonuç | Çözüm |
-|---|---|---|---|---|
-| `Basement/devils_roulette_-_syringe.glb` | `Basement.tscn` | **YÜKSEK** | Bodrumdaki şırınga görünmez — SON B hikâye objesi | Sketchfab / itch PCK; geçici 2 silindir primitif zaten G28'de var |
-| `Dream/copper_tea_pot.glb` | `dream_HappyKitchen.tscn` | ORTA | Çay sahnesinde demlik görünmez — çay motifi | Sketchfab "copper tea pot" veya primitif gövde+ağız |
-| `Basement/cassette_player.glb` | `Basement.tscn` | ORTA | Kaset çalar prop görünmez | Sketchfab; dokuları repoda var (`cassette_player_*.jpg/png`) |
-| `Basement/vhs_tape.glb` | `Basement.tscn` | DÜŞÜK | VHS kaset prop görünmez | İnce kutu primitif + mevcut doku |
-| `Basement/vhs_tape_rip.glb` | `Basement.tscn` | DÜŞÜK | Yırtık VHS prop görünmez | Primitif yeterli |
-| `Basement/old_paper__cardboard_boxes.glb` | `Basement.tscn` | DÜŞÜK | Karton kutular görünmez | Kutu primitif + `old_paper` dokuları repoda |
-| `Basement/carpet (5).glb` | `Basement.tscn` | DÜŞÜK | Halı görünmez | Düzlem + halı dokusu |
-| `Basement/rewinders_3dst19.glb` | `Basement.tscn` | DÜŞÜK | Dekor cihaz görünmez | Primitif veya atla |
-| `room2/old_glass_ceilling_lamp.glb` | `room2.tscn` | DÜŞÜK | Tavan lambası görünmez (ışık düğümü ayrıysa oyun etkilenmez) | Küre + silindir primitif |
+| Stub (9 dosya) | Sahne | Güncel durum |
+|---|---|---|
+| `devils_roulette_-_syringe.glb` | Basement | `Syrine` gizli; G28 prosedürel izleri |
+| `old_paper__cardboard_boxes.glb` | Basement | `Boxes` gizli (G28) |
+| `Dream/copper_tea_pot.glb` | dream_HappyKitchen | `teaPUT` gizli; StoryProps çaydanlık |
+| `cassette_player.glb` | Basement | Yer tutucu görünür |
+| `vhs_tape.glb`, `vhs_tape_rip.glb` | Basement | Yer tutucu görünür (çoklu instance) |
+| `carpet (5).glb`, `rewinders_3dst19.glb` | Basement | Yer tutucu görünür |
+| `room2/old_glass_ceilling_lamp.glb` | room2 | Yer tutucu görünür |
 
-Çözüm sırası: (1) itch build'indeki `.pck`'den çıkarmak (GDRE Tools PRoot Ubuntu'da çalışır),
-(2) Sketchfab'da birebir isimle aramak (dokular repoda, eşleşmeyi onlarla doğrula),
-(3) primitif ikame (şırınga/demlik hariç hepsinde yeterli).
+Gerçek sanat için sıra: (1) itch build'indeki `.pck`'den çıkarmak (GDRE Tools PRoot
+Ubuntu'da çalışır), (2) Sketchfab'da birebir isimle aramak (dokular repoda, eşleşmeyi
+onlarla doğrula), (3) primitif ikame.
 
 > **91 yetim `.import` dosyasının peşine DÜŞME.** `birthday_love_letter.glb`,
 > `psx_style_cassette_tape.glb`, `pistol.glb`, `abandoned_kitchen.glb` vb. hiçbir sahnede
@@ -144,35 +149,44 @@ geçici olarak konuldu. Orijinalleri bulunursa değiştirilecek.
 
 ---
 
-## 6. G28 — 30 placeholder kutu
+## 6. Hikâye propları — 30 yer tutucu kutu artık giydiriliyor
 
-Eklenen **30 etkileşimli düğümün hepsi** şu an 10 cm'lik `BoxMesh` + **emissive**
-`StandardMaterial3D`. Oyuncu "tahta kuş" değil, parlayan bir küp görüyor.
+G01–G18'de eklenen 30 etkileşimli düğümün görseli başlangıçta 10 cm emissive
+`BoxMesh` idi. Artık `StoryProps` autoload'u (`Scripts/story_props.gd`) sahne
+değişiminde devreye giriyor:
 
-G28'in eşleştirme tablosu (`09_AGENT_TALIMAT_CILA.md`) repodaki **hazır varlıkları**
-kullanmayı söylüyor — `.glb` indirmek gerekmiyor:
+- `PROPS` tablosundaki düğümün **doğrudan çocuk** `MeshInstance3D`'si gizlenir, yerine
+  `StoryProp` altında prosedürel görsel eklenir: günlük, kaset, üç kuş varyantı,
+  şırınga kutusu, gazete/tarif/mektup, doz çizelgesi, boy ölçüleri, oyma aletleri.
+- Banyoda `syringeBox`/`journal04` için ayrı `StoryPropBathShelf` rafı kurulur.
+- Dream'de `teaPUT` gizlenir, bakır çaydanlık eklenir.
+- Bodrumdaki `Syrine`/`Boxes` yer tutucuları `basement.gd` (G28) tarafından gizlenir.
 
-| Nesne | Kaynak |
-|---|---|
-| Günlük sayfaları, mektuplar, tarif | `letter1` düğümünün mesh'i (sahnede gömülü); doku `assets/House/Floor1/storageRoom/birthday_love_letter_*` |
-| Kasetler (TAPE-01/02) | Library'deki kaset mesh'inin kopyası; doku `assets/House/Floor2/Library/psx_style_cassette_tape_0.jpg` |
-| Şırınga | 2 primitif: gövde `CylinderMesh` (beyaz) + iğne ince silindir (metalik). Açık kutuda, ayna yanında |
-| Tahta kuşlar (3 varyant) | Primitif set: gövde (yassı küre) + baş (küre) + gaga (koni) + kanat (ince kutu); `painted_wooden_door` dokusu kahverengi tint. Varyantlar: tam / tek kanat (attic) / kaba-eğri ölçek (canavar hediyesi) |
-| Doz çizelgesi | Duvarda `PlaneMesh` + `old_paper__cardboard_boxes` dokularından biri |
-| TEA duvar yazısı | `Label3D`, koyu gri, duvara 2–3 cm mesafe; veya aynı kağıt dokusuyla decal düzlemi |
-| **Genel** | Tüm inspect kutularından `emissive` kaldır; hover simgesi bulunabilirlik için yeterli |
+Taban `.tscn` dosyaları değişmez; editörde hâlâ kutular görünür, oyun içinde görünmez.
+`tools/test_story.tscn` her sahne için "placeholder gizli + StoryProp var" assert eder.
+Kalan altı dekor stub'u §1'de listeli.
 
 ---
 
-## 7. Koordinatlar tahmin
+## 7. Koordinatlar — ölçülüp düzeltildi (2026-10-25)
 
-30 düğümün `transform` değerleri **oyun oynanmadan** yazıldı (bkz. [EKLEMELER.md](EKLEMELER.md)).
-Bir kısmı duvarın içinde, zeminin altında ya da erişilemeyen yükseklikte olabilir.
-Özellikle şüpheli olanlar:
-- `storageRoom → woodenBird` / `journal01` → `y = 5.2` (depo tavanına yakın olabilir)
-- `Library → journal02` → `y = 4.5`
-- `bathroom` düğümleri → `-49.7, 103.05, -47.89` (banyo sahnesinin ölçeği farklı, `-49/103` gerçekçi görünüyor ama doğrulanmadı)
-- `attic.tscn` tamamen primitif → duvar kalınlığı yüzünden **ışık sızdırma** riski
+30 düğümün transform'u başta oyun oynanmadan yazılmıştı. Fizik ışınları
+(`PhysicsRayQueryParameters3D.intersect_ray`) ve oyun içi ekran görüntüleriyle
+doğrulandı; düzeltmeler `StoryProps.POS_FIX` içinde:
+
+| Sahne / düğüm | Yeni konum | Ölçülen yüzey |
+|---|---|---|
+| bathroom `syringeBox` / `journal04` | (-51.28, 102.86, -47.72) / (-50.95, 102.86, -47.72) | servis rafı |
+| kitchen `newspaper` / `recipe` / `journal03` | y=4.095; x=-3.0 / -2.55 / -2.2 | tezgah y=4.085 |
+| room2 `tape01` / `tape02` | (-2.3, 0.972, 2.3) / (-1.95, 0.951, 2.3) | yatak 0.945–0.979 |
+| Library `journal02` | (-0.83, 4.461, 1.59) | masa y=4.457 |
+| room3 `journal05` / `letter3` / `doseChart` | y=1.037 | masa 1.034–1.035 |
+| attic `bird2` / `carvingTools` | y=0.015 | zemin 0.0 |
+| hallWay `giftBird` | (-15.65, 0.02, 2.25) | koridor zemini |
+
+`storageRoom → woodenBird` / `journal01` (y=5.2) **bilerek dokunulmadı**: ışın zemini
+4.09 gösteriyor ama görselde ikisi de çarpışmasız raf/çıkıntı üstünde duruyor.
+Dream çaydanlığı da masanın üstünde; dream mutfağında çarpışma yok, görsel doğrulandı.
 
 ---
 
@@ -255,13 +269,16 @@ yeniden adlandırılacak, tarihli zip yedeği alınacak.
 |---|---|
 | `garden_1`, `garden_2`, `epi_1`, `epi_a`, `epi_b`, `epi_3` | `lang.csv`'de yazılı, **hiçbir yere bağlı değil** → G27 |
 | `obj_journal`, `obj_birds`, `obj_tapes`, `obj_room3` | Yazılı, **bağlanmayacak** (madde 2 kararı) |
-| Günlük zinciri ipuçları (`journal_hint_2..5`, `journal_hint_tapes`) | Anahtarlar hazır, tetikleyici yok → G24 |
-| `hint_room3` (Kat2 koridor yönlendirmesi) | Anahtar hazır, tetikleyici yok → G25 |
-| `bath_syringe_hint`, `hint_syringe_missing` (SON B bulunabilirliği) | Anahtarlar hazır, tetikleyici yok → G26 |
+| Günlük zinciri ipuçları (`journal_hint_2..5`, `journal_hint_tapes`) | **Bağlandı** — `StoryHints` 8'li tablo; `tools/test_story.tscn` |
+| `hint_room3` (Kat2 koridor yönlendirmesi) | **Bağlandı** — `gift_bird_found` sonrası |
+| `bath_syringe_hint`, `hint_syringe_missing` (SON B bulunabilirliği) | **Bağlandı** — `bath_mirror_seen` / `symptom3_done` |
+| 30 hikâye prop'unun görseli | **Giydirildi** — `StoryProps` prosedürel görseller (§6) |
 | Oyun adı `A Beyhan's story` | **Değiştirilmedi** → `17_ISIM_VE_TURKCE.md` |
 | Türkçe 3. dil | **Eklenmedi** → `17_ISIM_VE_TURKCE.md` |
 | `16_lang_TAM_en_ar_tr.csv` | Zip'te yok, `13`+`15`'ten üretilecek |
 | Windows export / itch build | Export template yok, bu ortamda üretilemez → G32 |
+| UE karakter animasyonları | **Beklemede** — asset'ler unversioned, `.usmap` yok; şimdilik prosedürel animasyon (EKLEMELER "Animasyonlar") |
+| `L1Scares` düğümü | **Teknik borç** — `level1.tscn`'e elle eklendi; `gen_levels.py` yeniden üretirse kaybolur, üreteçe taşınmalı |
 
 ---
 

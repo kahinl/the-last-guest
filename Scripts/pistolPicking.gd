@@ -1,5 +1,7 @@
 extends StaticBody3D
 
+const StoryHints = preload("res://Scripts/story_hints.gd")
+
 @onready var prompt_play = $play2/hover
 @onready var pistolPick = $"../Player/Head/Hands/AnimationPlayer"
 @onready var hands = $"../Player/Head/Hands"
@@ -26,10 +28,17 @@ func interact():
 	await get_tree().create_timer(2.20).timeout
 	pistolPick.pause()
 
-	# Ucuncu semptom: ilac alininca eller ilk kez sakinlesiyor (G12)
+	# Ucuncu semptom (G12) + siringa bulunmadiysa SON B farkindaligi (G26)
 	if not GameState.symptom3_done:
 		GameState.symptom3_done = true
-		Speech.say(get_node_or_null("../extraSpeech/line") as Label, "symptom_3")
+		var lbl := get_node_or_null("../extraSpeech/line") as Label
+		var hint := StoryHints.next_hint("symptom3_done")
+		if hint != "":
+			StoryHints.mark_played(hint)
+			await Speech.say(lbl, "symptom_3")
+			await Speech.say(lbl, hint)
+		else:
+			Speech.say(lbl, "symptom_3")
 
 	queue_free()
 

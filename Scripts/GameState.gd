@@ -80,6 +80,8 @@ var journal_02_read = false
 var journal_03_read = false
 var journal_04_read = false
 var journal_05_read = false
+## G24-G26: otel hikâye ipuçları oynadıysa tekrar etmesin.
+var story_hints_seen: Dictionary = {}
 var tape1_picked = false
 var tape2_picked = false
 var tape1_played = false
@@ -108,6 +110,8 @@ var level2_valve = false
 var level2_saw_help = false
 var hub_speech_played = false
 var hub_note_seen = false
+var l1_blackout_seen = false
+var l1_breath_seen = false
 ##  Defterin IKINCI okumasi ("sayfanin altinda ikinci isim" — agabey).
 ##  Bu satir eksikti: hub_note_2_seen deklare edilmedigi icin set() sessizce
 ##  basarisiz oluyor, get() null donuyor ve bool(null) etkilesimi kiryordu.
@@ -147,3 +151,20 @@ var ending_leave_done = false
 ##  main_menu.gd oynattiktan sonra temizler.
 var last_ending = ""
 var is_frontkey_installed = false
+
+# ---- Code Yellow gorev sistemi (globalTools/Objectives.gd) ----
+##  Sozlesme durumlari: locked / available / active / ready / filed.
+##  Objectives autoload bunlari yazar; baska hicbir script dogrudan degistirmemeli.
+var cy_intro_seen = false
+var cy_notice_seen = false
+var cy_notice_2_seen = false
+var cy_funding: int = 0
+var cy_task_state: Dictionary = {}
+var cy_task_progress: Dictionary = {}
+var cy_equipment: Dictionary = {}
+var cy_data: int = 0
+var cy_photo_ids: Array = []
+var cy_badge_found = false
+var cy_eod_done = false
+var cy_photos_taken: int = 0
+var cy_cameras: int = 0

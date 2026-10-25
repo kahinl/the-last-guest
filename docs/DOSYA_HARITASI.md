@@ -201,3 +201,28 @@ fan'lendi. Monster Z-up → yerleştirirken rotX(-90).
 **Level 2 ve Hub'da stalker** var (valf/çıkış başında). Level 0/1'de yok (öğrenme eğişi).
 **Not:** `--script` modunda tüm script'ler "Identifier not found: GameState" verir — bu
 yalnızca autoload'ların o modda olmaması; oyun içinde sorunsuz derlenir (boot smoke temiz).
+
+---
+
+## 11. Animasyon, Hazmat, epilog ve L1 korku (2026-10-25)
+
+| Dosya | Değişiklik |
+|---|---|
+| `Scripts/backrooms_entity.gd` | AnimPivot/LungePivot, idle/yürüyüş/lunge, adım/nefes/atak sesleri, Lifeform2 zikzak |
+| `assets/Backrooms/entity.tscn` | Pivot düğümleri |
+| `Scripts/hazmat_view.gd` | **Yeni:** Backrooms'a özel hazmat kolları, foto/kayıt pozları, flaş |
+| `Scripts/player.gd` | HazmatView'ı kameraya ekler (yalnız Backrooms'ta görünür) |
+| `assets/Backrooms/lifeform2.tscn` | **Yeni:** crawler varyantı; Hub stalker artık bu |
+| `Scripts/DOORS/generic_door.gd` | Menteşe animasyonu + `CY_DoorOpen1` |
+| `Scripts/cy_terminal.gd` | Açılış scale/flicker animasyonu |
+| `globalTools/Objectives.gd` | Foto/kayıt → Hazmat kamera animasyonu kancaları |
+| `assets/main/main_menu.gd` | Epilog otel karesi + CRT scanline/flicker |
+| `assets/main/epilogue_hotel.res` | **Yeni:** gömülü epilog dokusu (import baypas) |
+| `Scripts/l1_scares.gd` | **Yeni:** L1 karartma + siluet / arkadan nefes |
+| `assets/Backrooms/level1.tscn` | `L1Scares` düğümü (elle; `gen_levels.py`'ye taşınmalı) |
+| `tools/test_anim.*`, `tools/test_scares.*` | **Yeni** testler |
+| `Scripts/GameState.gd` | `l1_blackout_seen`, `l1_breath_seen` bayrakları |
+| `tools/README.md`, docs | Test/durum güncellemeleri |
+
+Ekran görüntüleri: 11–14 animasyon, 15 epilog, 16 L1 karartma
+(`/storage/emulated/0/Download/tlg-shots/`).

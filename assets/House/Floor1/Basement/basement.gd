@@ -1,5 +1,7 @@
 extends Node3D
 
+const SERVICE_FLOOR := preload("res://Scripts/basement_service_floor.gd")
+
 @onready var black = $FadeLayer/AnimationPlayer
 @onready var Reset2 = $AnimationPlayer
 @onready var pistol = $AnimationPlayer2  
@@ -19,6 +21,24 @@ func _ready() -> void:
 	wall1.disabled = true
 	wall2.disabled = true
 	wall3.disabled = true
+
+	# Syrine (siringa) GLB'sinin dev PlaceholderBox'u odaya gri bir duvar
+	# gibi giriyor; yalnizca bu yedek kutu gizlenir.
+	var syringe_box := get_node_or_null("Basement/Syrine/PlaceholderBox") as MeshInstance3D
+	if syringe_box:
+		syringe_box.visible = false
+	# Ayni sekilde eski "Boxes" grubunun yer tutucu kutusu yeni siletenin
+	# icinden cikiyor.
+	var boxes_box := get_node_or_null("Basement/Boxes/PlaceholderBox") as MeshInstance3D
+	if boxes_box:
+		boxes_box.visible = false
+
+	# Servis kati dekoru ve abi izlerinin yeni yerlesimi (G28). Karsilasma
+	# dugumleri yerinde kalir; yalnizca gorsel mekan ve iz konumlari degisir.
+	if not has_node("ServiceFloor"):
+		var service := SERVICE_FLOOR.new()
+		service.name = "ServiceFloor"
+		add_child(service)
 	
 	if GameState.Reset2:
 		GameState.can_pick_pistol = true
@@ -27,9 +47,12 @@ func _ready() -> void:
 			pistol.play("pi")
 		$Glitch.visible = true
 		
-		wall1.disabled = false
-		wall2.disabled = false
-		wall3.disabled = false
+		# G28: izler ve servis kapisi artik bolmenin guneyinde. Gizli
+		# wall1/2/3 bariyerleri Reset2 sonrasi da kapali kalmali; aksi
+		# halde kutu/kapi erisilemez olur.
+		wall1.disabled = true
+		wall2.disabled = true
+		wall3.disabled = true
 
 		Reset2.play("Reset2")
 		black.play("fade_out")

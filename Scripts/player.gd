@@ -70,6 +70,8 @@ func _ready():
 		if n:
 			_foot_surfaces.append(n)
 
+	_spawn_hazmat_view()
+
 	# إخفاء الماوس فوراً عند بدء اللعبة
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
@@ -240,6 +242,17 @@ func _physics_process(delta):
 # ==========================================================
 # HELPERS
 # ==========================================================
+func _spawn_hazmat_view() -> void:
+	if camera == null:
+		return
+	var hv := Node3D.new()
+	hv.name = "HazmatView"
+	hv.set_script(load("res://Scripts/hazmat_view.gd"))
+	camera.add_child(hv)
+	hv.call("bind_player", self)
+	hv.visible = _scene_path.to_lower().contains("backrooms")
+
+
 func _headbob(time) -> Vector3:
 	var pos = Vector3.ZERO
 	pos.y = sin(time * BOB_FREQ) * BOB_AMP
