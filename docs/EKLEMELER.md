@@ -351,7 +351,7 @@ func interact():
 **Yeni dosya `Scripts/DOORS/frontDoor.gd`** + `floor1hallWay.tscn → frontDoorExit`.
 ```
 frontKey_picked == false → "hallWay_need1"
-frontKey_picked == true  → "door_leave_1" → ending_leave_done = true
+frontKey_picked == true  → ending_leave_done = true → orman epilogu
                          → FadeLayer.fade_and_change_scene("res://assets/main/main.tscn", "default")
 ```
 **`assets/main/main.gd`** — orman sahnesi:
@@ -360,13 +360,8 @@ frontKey_picked == true  → "door_leave_1" → ending_leave_done = true
 - `_ending_leave()`: 4 sn → `ending_leave_1` → `ending_leave_2` →
   `FadeLayer.fade_and_change_scene("res://assets/main/main_menu.tscn", "default")`.
 
-**`Scripts/frontkeyPlacing.gd`** — düzeltildi:
-- `handelPlacing.gd`'nin kopyasıydı ve **yanlış bayrakları** okuyup yazıyordu
-  (`doorHandel_picked` / `is_handel_installed`). `frontKey_picked` / `is_frontkey_installed`
-  olarak değiştirildi.
-- `_ready()` eklendi: anahtar zaten takıldıysa `key.visible = true` + CollisionShape kaldırılır.
-> `frontkeyPlacing.gd` ve `doorHandel.gd` **hâlâ hiçbir sahneye bağlı değil** (yetim script).
-> SON C doğrudan `frontDoor.gd` üzerinden çalışır, anahtar takma adımına ihtiyacı yok.
+Eski  ve  hiçbir sahneye bağlı değildir. SON C, bulunan ön kapı anahtarını kullanır.
+
 
 ## G17 — Çatı katı (yeni sahne)  ·  KUS_SISTEMI
 **Yeni dosya `assets/House/Floor2/attic.tscn`** — tamamen primitif geometriden kurulu

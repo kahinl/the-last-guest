@@ -18,12 +18,15 @@ var _blackout_busy := false
 var _breath_busy := false
 var _silhouette: Node3D
 var _blackout_breath: AudioStreamPlayer3D
+var _breath_zone: Area3D
+var _breath_tween: Tween
+var _silhouette_tween: Tween
 
 
 func _ready() -> void:
 	_build_lights()
 	_make_zone(Vector3(4, 0.8, CORRIDOR_Z), 4.0, _on_blackout_zone)
-	_make_zone(Vector3(8, 0.8, 24.0), 3.5, _on_breath_zone)
+	_breath_zone = _make_zone(Vector3(8, 0.8, 24.0), 3.5, _on_breath_zone)
 
 
 func _build_lights() -> void:
@@ -62,7 +65,7 @@ func _build_lights() -> void:
 		_lights.append(l)
 
 
-func _make_zone(pos: Vector3, radius: float, cb: Callable) -> void:
+func _make_zone(pos: Vector3, radius: float, cb: Callable) -> Area3D:
 	var a := Area3D.new()
 	a.name = "ScareZone"
 	a.position = pos
@@ -73,6 +76,7 @@ func _make_zone(pos: Vector3, radius: float, cb: Callable) -> void:
 	a.add_child(cs)
 	add_child(a)
 	a.body_entered.connect(cb)
+	return a
 
 
 func _on_blackout_zone(body: Node3D) -> void:
@@ -103,14 +107,17 @@ func _on_blackout_zone(body: Node3D) -> void:
 	_blackout_breath = _make_breath(Vector3(far_x, 1.5, CORRIDOR_Z), 0.95)
 	await get_tree().create_timer(1.45).timeout
 	_kill_light(far_i, 0.16)
-	if _silhouette:
+	if is_instance_valid(_silhouette):
+		if _silhouette_tween and _silhouette_tween.is_running():
+			_silhouette_tween.kill()
 		_silhouette.queue_free()
 		_silhouette = null
 	if _blackout_breath:
-		var tw := create_tween()
-		tw.tween_property(_blackout_breath, "volume_db", -40.0, 0.5)
-		await tw.finished
-		_blackout_breath.queue_free()
+		var fade := create_tween()
+		fade.tween_property(_blackout_breath, "volume_db", -40.0, 0.5)
+		await fade.finished
+		if is_instance_valid(_blackout_breath):
+			_blackout_breath.queue_free()
 		_blackout_breath = null
 
 	await get_tree().create_timer(1.8).timeout
@@ -127,7 +134,7 @@ func _on_breath_zone(body: Node3D) -> void:
 	_breath_busy = true
 	GameState.set_flag("l1_breath_seen", true)
 	await get_tree().create_timer(0.55).timeout
-	if not is_instance_valid(body):
+	if not is_instance_valid(body) or not body.is_inside_tree() or not is_inside_tree():
 		_breath_busy = false
 		return
 
@@ -136,7 +143,6 @@ func _on_breath_zone(body: Node3D) -> void:
 	var a := AudioStreamPlayer3D.new()
 	a.name = "BehindBreath"
 	a.stream = _looped(BREATH)
-	a.global_position = behind
 	a.volume_db = -7.0
 	a.max_distance = 9.0
 	a.unit_size = 2.2
@@ -146,20 +152,25 @@ func _on_breath_zone(body: Node3D) -> void:
 
 	var w := AudioStreamPlayer3D.new()
 	w.stream = _looped(WHISPER)
-	w.global_position = behind
 	w.volume_db = -20.0
 	w.max_distance = 7.0
 	w.unit_size = 1.8
 	add_child(w)
+	a.global_position = behind
+	w.global_position = behind
+	a.play()
 	w.play()
 
 	await get_tree().create_timer(2.2).timeout
-	var tw := create_tween()
-	tw.tween_property(a, "volume_db", -40.0, 0.8)
-	tw.parallel().tween_property(w, "volume_db", -40.0, 0.8)
-	await tw.finished
-	a.queue_free()
-	w.queue_free()
+	_breath_tween = create_tween()
+	_breath_tween.tween_property(a, "volume_db", -40.0, 0.8)
+	_breath_tween.parallel().tween_property(w, "volume_db", -40.0, 0.8)
+	await _breath_tween.finished
+	if is_instance_valid(a):
+		a.queue_free()
+	if is_instance_valid(w):
+		w.queue_free()
+	_breath_tween = null
 	_breath_busy = false
 
 
@@ -180,11 +191,12 @@ func _spawn_silhouette(far_x: float, p: Node3D) -> void:
 		Vector3(0.0, 1.5, 0.0))
 	root.add_child(mi)
 	root.look_at(Vector3(p.global_position.x, 0.0, p.global_position.z), Vector3.UP)
-	var tw := create_tween().set_loops()
-	tw.tween_property(root, "scale", Vector3(1.0, 1.012, 1.0), 0.9) \
+	_silhouette_tween = create_tween()
+	_silhouette_tween.tween_property(root, "scale", Vector3(1.0, 1.012, 1.0), 0.9) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(root, "scale", Vector3.ONE, 0.9) \
+	_silhouette_tween.tween_property(root, "scale", Vector3.ONE, 0.9) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_silhouette_tween.set_loops()
 	_silhouette = root
 
 

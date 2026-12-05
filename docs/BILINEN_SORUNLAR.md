@@ -286,7 +286,7 @@ yeniden adlandırılacak, tarihli zip yedeği alınacak.
 
 | Dosya | Neden |
 |---|---|
-| `Scripts/frontkeyPlacing.gd` | G16'da yanlış bayraklar düzeltildi ama hiçbir `.tscn` bunu bir düğüme atamıyor. SON C doğrudan `frontDoor.gd` üzerinden çalışır, anahtar takma adımına ihtiyacı yok |
+|  | Kullanılmayan eski anahtar yerleştirme etkileşimi; SON C ön kapıda bulunan anahtarı kullanır |
 | `Scripts/doorHandel.gd` | Orijinal depo içeriği; zaten bağlı değildi |
 | `globalTools/Objectives.tscn` | Boş stub, **silinmeyecek** (madde 2) |
 

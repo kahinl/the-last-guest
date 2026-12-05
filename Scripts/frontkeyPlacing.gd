@@ -1,6 +1,6 @@
 extends StaticBody3D
-## On kapiya anahtari takma. handelPlacing.gd'nin kopyasiydi ve yanlis bayraklari
-## okuyup yaziyordu; frontKey akisina duzeltildi (G16).
+## Legacy physical key-placement interaction for scenes that opt into a socket.
+## The current front-door exit uses frontKey_picked directly.
 
 @onready var prompt_play = $play6/hover
 @onready var key = $"../defaultMaterial"
@@ -13,10 +13,14 @@ func _ready():
 		$CollisionShape3D.queue_free()
 
 func interact():
+	if GameState.interaction_locked or GameState.is_frontkey_installed:
+		return
 	if GameState.frontKey_picked:
-		key.visible = true
-		$CollisionShape3D.queue_free()
 		GameState.is_frontkey_installed = true
+		key.visible = true
+		var shape := get_node_or_null("CollisionShape3D")
+		if shape:
+			shape.queue_free()
 	else:
 		need.play("s4")
 
