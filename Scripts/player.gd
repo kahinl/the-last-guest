@@ -3,13 +3,11 @@ class_name Player
 
 # ================= Movement =================
 var speed
-##  Bu karede ne kadar gurtu cikardigim (0..1). backrooms_entity.gd kovalamiyor;
-##  yalnizca sese geliyor, yani durmak tek kurtulus. Sprint hizi yuruyisle ayni
-##  (SPRINT_SPEED == WALK_SPEED == 2.2, 1cbf0cd'den beri) oldugu icin girdi
-##  degil gercek hiz okunuyor.
+##  Bu karedeki gurultu (0..1). Sesle hareket eden varlik hizlandikca yaklasir;
+##  sprint hizli ancak daha gurultuludur.
 var noise: float = 0.0
 const WALK_SPEED = 2.2
-const SPRINT_SPEED = 2.2
+const SPRINT_SPEED = 3.8
 const JUMP_VELOCITY = 2.5
 const SENSITIVITY = 0.004
 var gravity = 9.8
